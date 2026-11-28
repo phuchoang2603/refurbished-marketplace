@@ -1,6 +1,6 @@
 dependencies:
 - name: meilisearch
   repository: https://meilisearch.github.io/meilisearch-kubernetes
-  version: 0.24.2
-digest: sha256:2e36871afcedaeba4312c5acd5cbf03cdb6e5f007af334b5177f34c2804be1d8
-generated: "2026-09-14T14:08:19.42496-04:00"
+  version: 0.42.0
+digest: sha256:5e33ebfcef851ca88c73198dc6dbf4e217abd4c823f0fb9d2be6e149708af5c7
+generated: "2026-11-28T18:04:47.083637023-05:00"
