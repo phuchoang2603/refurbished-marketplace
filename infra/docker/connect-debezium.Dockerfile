@@ -1,4 +1,4 @@
-FROM quay.io/strimzi/kafka:1.2.0-kafka-4.3.1
+FROM quay.io/strimzi/kafka:1.3.1-kafka-4.3.2
 
 USER root
 RUN mkdir -p /opt/kafka/plugins/debezium-connector-postgres && \
