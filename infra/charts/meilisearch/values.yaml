@@ -4,7 +4,7 @@ meilisearch:
   fullnameOverride: catalog-meilisearch
   image:
     repository: getmeili/meilisearch
-    tag: v1.53.1
+    tag: v1.58.0
   customLabels:
     app: catalog-meilisearch
   environment:
