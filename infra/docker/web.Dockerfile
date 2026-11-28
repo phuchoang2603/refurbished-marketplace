@@ -1,4 +1,4 @@
-FROM golang:1.26.5-alpine AS builder
+FROM golang:1.27.3-alpine AS builder
 
 ARG BUILD_PKG=./services/web/cmd/web
 ARG BUILD_BIN=web
@@ -13,7 +13,7 @@ RUN go mod download
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
     go build -o /out/${BUILD_BIN} ${BUILD_PKG}
 
-FROM gcr.io/distroless/static-debian12
+FROM gcr.io/distroless/static-debian13
 
 ARG BUILD_BIN=web
 
