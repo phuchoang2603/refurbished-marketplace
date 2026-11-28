@@ -2,7 +2,7 @@ FROM quay.io/strimzi/kafka:1.3.1-kafka-4.3.2
 
 USER root
 RUN mkdir -p /opt/kafka/plugins/debezium-connector-postgres && \
-  curl -L https://repo1.maven.org/maven2/io/debezium/debezium-connector-postgres/3.7.0.Final/debezium-connector-postgres-3.7.0.Final-plugin.tar.gz | \
+  curl -L https://repo1.maven.org/maven2/io/debezium/debezium-connector-postgres/3.7.1.Final/debezium-connector-postgres-3.7.1.Final-plugin.tar.gz | \
     tar -xzf - -C /opt/kafka/plugins/debezium-connector-postgres --strip-components=1 && \
   chown -R 1001:0 /opt/kafka/plugins/debezium-connector-postgres
 
