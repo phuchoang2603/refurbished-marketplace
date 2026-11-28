@@ -294,7 +294,7 @@ services:
       REDIS_ADDR: cart-redis:6379
 
 redis:
-  image: quay.io/opstree/redis:v7.2.16
+  image: quay.io/opstree/redis:v8.10.1
   storageSize: 1Gi
   resources:
     requests:
