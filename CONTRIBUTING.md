@@ -25,14 +25,14 @@ Before opening a PR, run `devenv tasks run repo:lint` (ast-grep rules, golangci-
 
 ## Development guides
 
-| Topic                      | Guide                                                                      |
-| -------------------------- | -------------------------------------------------------------------------- |
-| devenv, Argo, test         | [docs/development/local-setup.md](docs/development/local-setup.md)         |
-| Architecture               | [docs/architecture.md](docs/architecture.md)                               |
-| Doppler + External Secrets | [docs/development/secrets.md](docs/development/secrets.md)                 |
-| Code generation            | [docs/development/code-generation.md](docs/development/code-generation.md) |
-| OpenSpec                   | [docs/development/openspec.md](docs/development/openspec.md)               |
-| GitHub issues / PRs        | [docs/development/github-workflow.md](docs/development/github-workflow.md) |
+| Topic               | Guide                                                                      |
+| ------------------- | -------------------------------------------------------------------------- |
+| devenv, Argo, test  | [docs/development/local-setup.md](docs/development/local-setup.md)         |
+| Architecture        | [docs/architecture.md](docs/architecture.md)                               |
+| Secrets             | [docs/development/secrets.md](docs/development/secrets.md)                 |
+| Code generation     | [docs/development/code-generation.md](docs/development/code-generation.md) |
+| OpenSpec            | [docs/development/openspec.md](docs/development/openspec.md)               |
+| GitHub issues / PRs | [docs/development/github-workflow.md](docs/development/github-workflow.md) |
 
 ## Deployment guides
 
