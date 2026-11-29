@@ -10,6 +10,22 @@
 {{- end -}}
 {{- end -}}
 
+{{- define "kafka.restrictedPodSecurityContext" -}}
+runAsNonRoot: true
+seccompProfile:
+  type: RuntimeDefault
+{{- end -}}
+
+{{- define "kafka.restrictedContainerSecurityContext" -}}
+allowPrivilegeEscalation: false
+runAsNonRoot: true
+capabilities:
+  drop:
+    - ALL
+seccompProfile:
+  type: RuntimeDefault
+{{- end -}}
+
 {{- define "kafka.image" -}}
 {{- $root := index . 0 -}}
 {{- $image := index . 1 -}}
