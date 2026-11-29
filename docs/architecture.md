@@ -17,9 +17,9 @@ Go marketplace services behind a server-rendered web edge. Browser traffic never
 
 ## Runtime topology
 
-Browser → Cloudflare Tunnel → Istio Gateway → web → domain gRPC services. In production, Checkout calls the gateway Edge in `payment-gateway`; its notifier posts signed outcomes to web's internal Service.
+Browser → Cloudflare Tunnel → Istio Gateway → web → domain gRPC services.
 
-`ecommerce` and `kafka` are enrolled in Istio ambient with `STRICT` mTLS, so all east-west traffic, including Kafka Connect → PostgreSQL and Search → Meilisearch, is mutually authenticated by ztunnel. Domain gRPC Services also route through a service waypoint for connection limits, retry budgets, and outlier handling; Kafka and data stores stay ztunnel-only. Kafka keeps its own Strimzi TLS. Proxy retries are opt-in for replay-safe operations only and never replace the checkout saga's durable recovery.
+`marketplace` and `kafka` are enrolled in Istio ambient with `STRICT` mTLS, so all east-west traffic, including Kafka Connect → PostgreSQL and Search → Meilisearch, is mutually authenticated by ztunnel. Domain gRPC Services also route through a service waypoint for connection limits, retry budgets, and outlier handling; Kafka and data stores stay ztunnel-only. Kafka keeps its own Strimzi TLS. Proxy retries are opt-in for replay-safe operations only and never replace the checkout saga's durable recovery.
 
 ## Catalog write vs read
 
@@ -39,16 +39,16 @@ Details: [order-placement.md](order-placement.md).
 
 ## Platform
 
-| Layer    | Where                                                                                                                                                  |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Clusters | Talos **prod** is the development server and runs Argo CD in `argo-cd`                                                                                 |
-| GitOps   | `talos-proxmox` `platform` root installs shared operators; this repo's `prod-root` deploys application consumers locally                               |
-| Images   | GHCR `ghcr.io/phuchoang2603/refurbished-marketplace/<name>:<sha>` pinned in `values-prod.yaml`                                                         |
-| Secrets  | Doppler → External Secrets; `ecommerce/doppler-token` applied per environment                                                                          |
-| Ingress  | Cloudflare Tunnel → Istio Gateway API (`gatewayClassName: istio`)                                                                                      |
-| Network  | Cilium CNI and Istio ambient (ztunnel, waypoint) installed by `talos-proxmox`                                                                          |
-| Observe  | Apps export OTLP/HTTP traces to VTAgent and metrics to VMAgent and log JSON to stdout; VictoriaMetrics, VictoriaLogs, VictoriaTraces + Grafana on prod |
+| Layer    | Where                                                                                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Clusters | Talos **prod** is the development server and runs Argo CD in `argo-cd`                                                                                                   |
+| GitOps   | `talos-proxmox` `platform` root installs shared operators; the `talos-proxmox` tenants chart creates this repo's `marketplace` root, which deploys application consumers |
+| Images   | GHCR `ghcr.io/phuchoang2603/refurbished-marketplace/<name>:<sha>` pinned in `values-prod.yaml`                                                                           |
+| Secrets  | Generated in `marketplace` by External Secrets Password generators; no external secret store                                                                             |
+| Ingress  | Cloudflare Tunnel → Istio Gateway API (`gatewayClassName: istio`)                                                                                                        |
+| Network  | Cilium CNI and Istio ambient (ztunnel, waypoint) installed by `talos-proxmox`                                                                                            |
+| Observe  | Apps export OTLP/HTTP traces to VTAgent and metrics to VMAgent and log JSON to stdout; VictoriaMetrics, VictoriaLogs, VictoriaTraces + Grafana on prod                   |
 
-The cluster's Argo CD runs `prod-root` alongside the platform root. The platform supplies operators and the telemetry pipeline; the marketplace root creates the ambient-enrolled `ecommerce` namespace (wave 0), then submits `secret-store` (wave 1), Meilisearch (2), services (3), then Kafka (4). These waves do not wait for child health: children retry while platform dependencies converge. VMAgent and VTAgent buffer application telemetry and remote-write to the Victoria stores; VLAgent collects container logs.
+The cluster's Argo CD runs the `marketplace` tenant `root` alongside the platform root. The platform supplies operators and the telemetry pipeline; the `talos-proxmox` tenants chart creates the ambient-enrolled `marketplace` namespace, then the root submits Meilisearch (wave 2), services (3), then Kafka (4). These waves do not wait for child health: children retry while platform dependencies converge. VMAgent and VTAgent buffer application telemetry and remote-write to the Victoria stores; VLAgent collects container logs.
 
 See [deployment/gitops.md](deployment/gitops.md), [deployment/networking.md](deployment/networking.md), and [deployment/observability.md](deployment/observability.md).

@@ -8,13 +8,13 @@
     { "box": [15, 125, 190, 180], "label": "OUTSIDE", "fill": "#f7f8fa", "dashed": true },
     {
       "box": [235, 110, 1570, 1285],
-      "label": "TALOS · prod / namespace ecommerce · Istio ambient STRICT mTLS",
+      "label": "TALOS · prod / namespace marketplace · Istio ambient STRICT mTLS",
       "fill": "#edf0f5",
       "dashed": false
     },
     {
       "box": [270, 765, 1480, 155],
-      "label": "KAFKA · namespace ecommerce · Strimzi TLS + ambient mTLS",
+      "label": "KAFKA · namespace marketplace · Strimzi TLS + ambient mTLS",
       "fill": "#e5eaf2",
       "dashed": false
     },
@@ -238,7 +238,7 @@
       "box": [770, 1300, 430, 85],
       "title": "External Secrets",
       "tag": "secrets",
-      "lines": ["Doppler → service credentials"],
+      "lines": ["Generated (ESO) → service credentials"],
       "icon": "service",
       "support": true
     },
