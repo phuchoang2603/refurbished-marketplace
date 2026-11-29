@@ -139,13 +139,6 @@ defaults:
     limits:
       memory: 512Mi
 
-externalSecrets:
-  enabled: true
-  refreshInterval: 1h
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: marketplace-doppler
-
 services:
   web:
     enabled: true
