@@ -19,11 +19,11 @@ type listingDocument struct {
 
 func (s *Service) EnsureIndexSettings(ctx context.Context) error {
 	settings := meiliSettings()
-	task, err := s.index.UpdateSettingsWithContext(ctx, &settings)
+	task, err := s.index.UpdateSettings(ctx, &settings)
 	if err != nil {
 		return fmt.Errorf("update listings index settings: %w", err)
 	}
-	if _, err := s.client.WaitForTaskWithContext(ctx, task.TaskUID, 100*time.Millisecond); err != nil {
+	if _, err := s.client.WaitForTask(ctx, task.TaskUID, 100*time.Millisecond); err != nil {
 		return fmt.Errorf("wait for listings index settings: %w", err)
 	}
 	return nil
@@ -31,11 +31,11 @@ func (s *Service) EnsureIndexSettings(ctx context.Context) error {
 
 func (s *Service) UpsertListing(ctx context.Context, doc listingDocument) error {
 	primaryKey := "id"
-	task, err := s.index.AddDocumentsWithContext(ctx, []listingDocument{doc}, &meilisearch.DocumentOptions{PrimaryKey: &primaryKey})
+	task, err := s.index.AddDocuments(ctx, []listingDocument{doc}, &meilisearch.DocumentOptions{PrimaryKey: &primaryKey})
 	if err != nil {
 		return fmt.Errorf("upsert listing: %w", err)
 	}
-	if _, err := s.client.WaitForTaskWithContext(ctx, task.TaskUID, 50*time.Millisecond); err != nil {
+	if _, err := s.client.WaitForTask(ctx, task.TaskUID, 50*time.Millisecond); err != nil {
 		return fmt.Errorf("wait for listing upsert: %w", err)
 	}
 	return nil
