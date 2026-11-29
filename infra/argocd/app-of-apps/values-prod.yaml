@@ -1,0 +1,10 @@
+apps:
+  meilisearch:
+    valueFiles:
+      - values-prod.yaml
+  refurbished-marketplace:
+    valueFiles:
+      - values-prod.yaml
+  kafka:
+    valueFiles:
+      - values-prod.yaml

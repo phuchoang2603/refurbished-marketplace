@@ -32,15 +32,15 @@ charts() {
         values=(-f "$chart/values-${environment}.yaml")
       fi
       helm lint "$chart" "${values[@]}"
-      rendered=$(helm template "$name" "$chart" --namespace ecommerce "${values[@]}")
-      conftest test --combine --policy policy --namespace images --namespace doppler - <<<"$rendered"
+      rendered=$(helm template "$name" "$chart" --namespace marketplace "${values[@]}")
+      conftest test --combine --policy policy --namespace images --namespace secrets - <<<"$rendered"
       if [ "$name" = refurbished-marketplace ]; then
         conftest test --combine --policy policy --namespace mesh - <<<"$rendered"
       fi
     done
-    helm lint infra/argocd/app-of-apps
-    rendered=$(helm template root infra/argocd/app-of-apps --set namePrefix="$environment")
-    conftest test --combine --policy policy --namespace argo --namespace doppler - <<<"$rendered"
+    helm lint infra/argocd/app-of-apps -f "infra/argocd/app-of-apps/values-${environment}.yaml"
+    rendered=$(helm template root infra/argocd/app-of-apps --namespace marketplace -f "infra/argocd/app-of-apps/values-${environment}.yaml")
+    conftest test --combine --policy policy --namespace secrets - <<<"$rendered"
   done
 }
 

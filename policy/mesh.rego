@@ -6,11 +6,11 @@ namespace_wide contains doc if {
 	some entry in input
 	doc := entry.contents
 	doc.kind == "PeerAuthentication"
-	doc.metadata.namespace == "ecommerce"
+	doc.metadata.namespace == "marketplace"
 	not doc.spec.selector
 }
 
-deny contains "ecommerce needs a namespace-wide PeerAuthentication with mTLS mode STRICT" if {
+deny contains "marketplace needs a namespace-wide PeerAuthentication with mTLS mode STRICT" if {
 	not any_strict
 }
 
