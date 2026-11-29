@@ -11,6 +11,17 @@ spec:
   roles:
     - controller
     - broker
+  template:
+    pod:
+      securityContext:
+{{- include "kafka.restrictedPodSecurityContext" . | nindent 8 }}
+        fsGroup: 0
+    kafkaContainer:
+      securityContext:
+{{- include "kafka.restrictedContainerSecurityContext" . | nindent 8 }}
+    initContainer:
+      securityContext:
+{{- include "kafka.restrictedContainerSecurityContext" . | nindent 8 }}
 {{- with .Values.kafka.jvmOptions }}
   jvmOptions:
 {{ toYaml . | nindent 4 }}
@@ -57,6 +68,13 @@ spec:
       default.replication.factor: {{ .Values.kafka.replicationFactor }}
       min.insync.replicas: {{ .Values.kafka.minInsyncReplicas }}
   entityOperator:
+    template:
+      pod:
+        securityContext:
+{{- include "kafka.restrictedPodSecurityContext" . | nindent 10 }}
+      topicOperatorContainer:
+        securityContext:
+{{- include "kafka.restrictedContainerSecurityContext" . | nindent 10 }}
     topicOperator:
       reconciliationIntervalMs: 120000
 {{- with .Values.entityOperator.topicOperator.jvmOptions }}

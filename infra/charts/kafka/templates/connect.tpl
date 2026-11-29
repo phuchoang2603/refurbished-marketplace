@@ -46,7 +46,14 @@ spec:
       metadata:
         annotations:
           resource.opentelemetry.io/service.name: connect-debezium
+      securityContext:
+{{- include "kafka.restrictedPodSecurityContext" . | nindent 8 }}
+    initContainer:
+      securityContext:
+{{- include "kafka.restrictedContainerSecurityContext" . | nindent 8 }}
     connectContainer:
+      securityContext:
+{{- include "kafka.restrictedContainerSecurityContext" . | nindent 8 }}
       env:
         - name: OTEL_SERVICE_NAME
           value: connect-debezium
