@@ -13,10 +13,7 @@ services:
       PUBLIC_BASE_URL: https://shop.phuchoang.sbs
   checkout:
     env:
-      PAYMENT_GATEWAY_URL: http://edge.payment-gateway.svc.cluster.local:8080
       CHECKOUT_RETURN_BASE_URL: https://shop.phuchoang.sbs
-    paymentGateway:
-      secretName: checkout-payment-gateway
 
 databaseNodeSelector:
   talos.dev/capacity-type: on-demand
