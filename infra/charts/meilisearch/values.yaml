@@ -2,6 +2,9 @@ name: catalog-meilisearch
 
 meilisearch:
   fullnameOverride: catalog-meilisearch
+  podSecurityContext:
+    seccompProfile:
+      type: RuntimeDefault
   image:
     repository: getmeili/meilisearch
     tag: v1.58.0

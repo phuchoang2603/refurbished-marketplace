@@ -66,12 +66,19 @@ spec:
       annotations:
         resource.opentelemetry.io/service.name: {{ $name }}
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
 {{- if or $svc.db $svc.meili }}
       initContainers:
 {{- if $svc.db }}
         - name: migrate
           image: {{ include "refurbished-marketplace.image" (list $ $svc.image) }}
           imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
+{{- include "refurbished-marketplace.containerSecurityContext" . | nindent 10 }}
           args: [migrate]
           env:
 {{ include "refurbished-marketplace.postgresEnv" (dict "service" $svc "user" $owner "secret" $svc.db.secretName) | nindent 12 }}
@@ -83,6 +90,7 @@ spec:
 {{- if $svc.meili }}
         - name: wait-for-meili
           image: busybox:1.37
+{{- include "refurbished-marketplace.containerSecurityContext" . | nindent 10 }}
           command: ["sh", "-c"]
           args:
             - >-
@@ -99,6 +107,7 @@ spec:
         - name: {{ $sidecar.name }}
           image: {{ $sidecar.image }}
           imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
+{{- include "refurbished-marketplace.containerSecurityContext" . | nindent 10 }}
 {{- with $sidecar.port }}
           ports:
             - containerPort: {{ . }}
@@ -111,6 +120,7 @@ spec:
         - name: {{ $name }}
           image: {{ include "refurbished-marketplace.image" (list $ $svc.image) }}
           imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
+{{- include "refurbished-marketplace.containerSecurityContext" . | nindent 10 }}
           ports:
             - name: {{ default "http" $svc.protocol }}
               containerPort: {{ $svc.port }}
