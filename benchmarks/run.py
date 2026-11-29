@@ -39,7 +39,7 @@ def main():
     if args.deadline_seconds <= 120:
         parser.error("deadline must exceed 120 seconds")
     args.output.mkdir(parents=True, exist_ok=True)
-    kubectl = ["kubectl", "--kubeconfig", args.kubeconfig, "-n", "ecommerce"]
+    kubectl = ["kubectl", "--kubeconfig", args.kubeconfig, "-n", "marketplace"]
 
     def run(*command, **kwargs):
         try:

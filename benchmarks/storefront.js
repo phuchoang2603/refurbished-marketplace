@@ -6,7 +6,7 @@ import { dataset } from "./dataset.js";
 
 const seed = __ENV.MODE === "seed";
 const verify = __ENV.MODE === "verify";
-const base = __ENV.BASE_URL || "http://ecommerce-ingress-istio.ecommerce.svc.cluster.local";
+const base = __ENV.BASE_URL || "http://ecommerce-ingress-istio.marketplace.svc.cluster.local";
 const headers = { Host: __ENV.HOST || "shop-dev.phuchoang.sbs" };
 const latency = new Trend("storefront_latency", true);
 const errors = new Rate("storefront_errors");

@@ -32,7 +32,7 @@ export const options = {
 
 export default function () {
   if (!connected) {
-    client.connect("inventory.ecommerce.svc.cluster.local:9097", { plaintext: true });
+    client.connect("inventory.marketplace.svc.cluster.local:9097", { plaintext: true });
     connected = true;
   }
   const product = dataset.products[execution.scenario.iterationInTest % dataset.products.length];
