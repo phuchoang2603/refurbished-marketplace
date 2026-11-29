@@ -34,7 +34,7 @@ The default sources are **Logs** (`otel_logs`), **Traces** (`otel_traces`), and 
 Confirm the exporter configuration on the pods:
 
 ```bash
-kubectl --kubeconfig="$HOME/.kube/talos-prod.yaml" get deploy -n ecommerce \
+kubectl --kubeconfig="$HOME/.kube/talos-prod.yaml" get deploy -n marketplace \
   -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.template.spec.containers[-1:].env[?(@.name=="OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")].value}{"\n"}{end}'
 ```
 
@@ -97,7 +97,7 @@ order_id:"<order-id>"
 ```
 
 ```text
-kubernetes.pod_namespace:=ecommerce level:=ERROR
+kubernetes.pod_namespace:=marketplace level:=ERROR
 ```
 
 For a failed checkout, open the trace first; the trace side panel lists log records that share its `trace_id`. From a log record, use its trace link to open the waterfall, then narrow by `order_id` if needed. Align the time range with the trace before concluding that logs are missing.
@@ -107,7 +107,7 @@ For a failed checkout, open the trace first; the trace side panel lists log reco
 Dev web and search processes enable Go pprof on loopback port 6060 with `PPROF_ENABLED=true`. It is separate from the application listener and has no Service or ingress route. Forward a selected pod's port to collect a profile during load:
 
 ```bash
-kubectl --kubeconfig="$HOME/.kube/talos-dev.yaml" -n ecommerce port-forward pod/<pod-name> 16060:6060
+kubectl --kubeconfig="$HOME/.kube/talos-dev.yaml" -n marketplace port-forward pod/<pod-name> 16060:6060
 curl -o /tmp/service-cpu.pprof 'http://127.0.0.1:16060/debug/pprof/profile?seconds=30'
 go tool pprof -top /tmp/service-cpu.pprof
 ```

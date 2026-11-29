@@ -4,11 +4,11 @@ The **talos-proxmox** platform owns the cluster network. Cilium is the CNI; its 
 
 This repo consumes that dataplane:
 
-- The marketplace root renders the `ecommerce` Namespace with `istio.io/dataplane-mode: ambient`. Child Applications never create or relabel them, and no platform namespace is enrolled.
-- The shared `ecommerce` namespace has one `STRICT` `PeerAuthentication` owned by the marketplace chart. The Kafka chart owns only its broker-specific operator exception. Kafka keeps its own broker TLS; ambient mTLS is transport protection, not a Kafka replacement.
+- The talos-proxmox tenants chart renders the `marketplace` Namespace with `istio.io/dataplane-mode: ambient` and restricted Pod Security labels. Child Applications never create or relabel it, and no platform namespace is enrolled.
+- The shared `marketplace` namespace has one `STRICT` `PeerAuthentication` owned by the marketplace chart. The Kafka chart owns only its broker-specific operator exception. Kafka keeps its own broker TLS; ambient mTLS is transport protection, not a Kafka replacement.
 - The marketplace chart renders the browser `Gateway`/`HTTPRoute`s (`gatewayClassName: istio`), a service waypoint, and per-service `DestinationRule`s.
 
-No CiliumNetworkPolicy is rendered. In prod, `NetworkPolicy/web-payment-gateway` limits web ingress to local namespace pods and the gateway notifier (`app.kubernetes.io/name: notifier`, `payment-gateway/release: notifier`) in namespace `payment-gateway`, on TCP 8080 and HBONE 15008, plus ambient probe traffic from `169.254.7.127`. The local namespace rule preserves ingress Gateway/browser and service access; egress is unchanged. Application traces and RED metrics are OTLP/HTTP exports to VMAgent and VTAgent in `observability`; see [observability.md](observability.md).
+No CiliumNetworkPolicy or marketplace NetworkPolicy is rendered. Application traces and RED metrics are OTLP/HTTP exports to VMAgent and VTAgent in `observability`; see [observability.md](observability.md).
 
 ## Edge
 
@@ -20,7 +20,7 @@ Browser traffic: Cloudflare Tunnel → Istio Gateway → `web`.
 
 Istio provisions `Service/ecommerce-ingress-istio` for `Gateway/ecommerce-ingress`. The Gateway's `networking.istio.io/service-type: ClusterIP` annotation keeps it off the Cilium L2 pool; the tunnel reaches it through in-cluster DNS:
 
-`http://ecommerce-ingress-istio.ecommerce.svc.cluster.local:80`
+`http://ecommerce-ingress-istio.marketplace.svc.cluster.local:80`
 
 HTTPRoutes set `X-Forwarded-Proto: https` and `X-Forwarded-Host` so browser redirects preserve the external HTTPS scheme and shop hostname.
 
@@ -30,7 +30,7 @@ The operator refuses a hostname that already has a DNS record it does not own. D
 
 TLS terminates at Cloudflare. No marketplace TLS Secret on the Gateway. Do not reuse the platform Argo CD or Grafana endpoints for shop.
 
-The gateway notifier calls only `http://web.ecommerce.svc.cluster.local:8080/webhooks/payment-gateway`. An Istio `DENY` AuthorizationPolicy attached to `Gateway/ecommerce-ingress` blocks that path and subpaths for every method before the public shop catch-all can forward them. The internal Service call bypasses this ingress Gateway. Web forwards the unmodified body and signature to Checkout; Checkout verifies the HMAC. The notifier and Edge are ambient-enrolled in prod, so mesh `STRICT` remains enabled.
+The gateway notifier calls only `http://web.marketplace.svc.cluster.local:8080/webhooks/payment-gateway`. An Istio `DENY` AuthorizationPolicy attached to `Gateway/ecommerce-ingress` blocks that path and subpaths for every method before the public shop catch-all can forward them. The internal Service call bypasses this ingress Gateway. Web forwards the unmodified body and signature to Checkout; Checkout verifies the HMAC. The notifier and Edge are ambient-enrolled in prod, so mesh `STRICT` remains enabled.
 
 Production cluster validation of browser access, notifier delivery, and public webhook rejection is deferred with the [rollout gate](../order-placement.md#rollout-gate).
 
@@ -64,19 +64,19 @@ Proxy retries do not replace the checkout saga's inbox/outbox replay, deadlines,
 ## Verification
 
 ```bash
-kubectl get ns ecommerce kafka --show-labels
+kubectl get ns marketplace --show-labels
 kubectl get peerauthentication -A
-kubectl get gateway,httproute,destinationrule -n ecommerce
-kubectl get svc -n ecommerce -L istio.io/use-waypoint
-kubectl get svc ecommerce-ingress-istio -n ecommerce   # expect ClusterIP
-kubectl get tunnelbinding -n ecommerce
-kubectl describe tunnelbinding ecommerce-ingress -n ecommerce   # DNS and config events
+kubectl get gateway,httproute,destinationrule -n marketplace
+kubectl get svc -n marketplace -L istio.io/use-waypoint
+kubectl get svc ecommerce-ingress-istio -n marketplace   # expect ClusterIP
+kubectl get tunnelbinding -n marketplace
+kubectl describe tunnelbinding ecommerce-ingress -n marketplace   # DNS and config events
 
 # Waypoint and ztunnel state:
-istioctl ztunnel-config workloads -n ecommerce
-istioctl proxy-config routes deploy/waypoint -n ecommerce -o json   # retryPolicy on listed methods only
-istioctl proxy-config clusters deploy/waypoint -n ecommerce
-istioctl proxy-config routes deploy/ecommerce-ingress-istio -n ecommerce -o json   # retryPolicy on GET only
+istioctl ztunnel-config workloads -n marketplace
+istioctl proxy-config routes deploy/waypoint -n marketplace -o json   # retryPolicy on listed methods only
+istioctl proxy-config clusters deploy/waypoint -n marketplace
+istioctl proxy-config routes deploy/ecommerce-ingress-istio -n marketplace -o json   # retryPolicy on GET only
 
 curl -fsS -o /dev/null -w '%{http_code}\n' https://shop.phuchoang.sbs/
 # Complete one checkout in the browser (login → cart → hosted gateway → return (prod only)).
