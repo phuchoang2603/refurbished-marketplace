@@ -10,10 +10,6 @@
 {{- end -}}
 {{- end -}}
 
-{{- define "refurbished-marketplace.dopplerKeyPrefix" -}}
-{{- . | upper | replace "-" "_" -}}
-{{- end -}}
-
 {{- define "refurbished-marketplace.image" -}}
 {{- $root := index . 0 -}}
 {{- $image := index . 1 -}}

@@ -20,12 +20,3 @@ meilisearch:
       cpu: 50m
     limits:
       memory: 256Mi
-
-externalSecrets:
-  enabled: true
-  refreshInterval: 1h
-  remoteKey: MEILI_MASTER_KEY
-  secretName: meilisearch-master-key
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: marketplace-doppler
