@@ -46,17 +46,11 @@ in
     "kubernetes"
   ];
 
-  env = {
-    DOPPLER_PROJECT = "refurbished-marketplace";
-    DOPPLER_CONFIG = "prd";
-  };
-
   packages = with pkgs; [
 
     templ
     tailwindcss
 
-    doppler
     (govulncheck.override {
       buildGoLatestModule = buildGoModule.override { go = config.languages.go.package; };
     })
