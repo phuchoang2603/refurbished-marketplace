@@ -33,7 +33,7 @@ Checkout: [docs/order-placement.md](docs/order-placement.md).
 - Kafka (Strimzi) + Debezium PostgreSQL outbox.
 - `templ` + Datastar for server-rendered HTML.
 - Kubernetes / Helm: CloudNativePG, Strimzi, Istio Gateway API, External Secrets.
-- Istio ambient: strict mTLS for `ecommerce` and `kafka`, plus a waypoint with connection limits, retry budgets, and outlier handling for domain gRPC. Cilium remains the platform CNI.
+- Istio ambient: strict mTLS for `marketplace` and `kafka`, plus a waypoint with connection limits, retry budgets, and outlier handling for domain gRPC. Cilium remains the platform CNI.
 - GitOps: one Argo CD per Talos environment; `talos-proxmox` owns shared operators and this repo owns marketplace Applications.
 - Cloudflare Tunnel to Istio Gateway for shop; HyperDX stays on the prod LAN.
 - Nix/devenv for local tooling; OpenSpec for change proposals.

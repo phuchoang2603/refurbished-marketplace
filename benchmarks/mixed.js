@@ -7,7 +7,7 @@ import { dataset } from "./dataset.js";
 
 const seed = __ENV.MODE === "seed";
 const writeRate = Number(__ENV.WRITE_RATE || 0);
-const base = __ENV.BASE_URL || "http://ecommerce-ingress-istio.ecommerce.svc.cluster.local";
+const base = __ENV.BASE_URL || "http://ecommerce-ingress-istio.marketplace.svc.cluster.local";
 const headers = { Host: __ENV.HOST || "shop-dev.phuchoang.sbs" };
 const writeLatency = new Trend("write_latency", true);
 const writeErrors = new Rate("write_errors");

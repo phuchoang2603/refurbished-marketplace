@@ -5,8 +5,8 @@ Thanks for helping build this project. Guides live under [docs/](docs/), includi
 ## Prerequisites
 
 - [Nix](https://nixos.org/) with [devenv](https://devenv.sh/)
-- The Talos prod cluster brought up by `talos-proxmox` (it runs Argo CD)
-- [Doppler](https://www.doppler.com/) access to `talos-proxmox` (kubeconfig) and `refurbished-marketplace` (app secrets)
+- The Talos prod cluster brought up by `talos-proxmox` (it runs Argo CD and creates the `marketplace` tenant)
+- [Doppler](https://www.doppler.com/) access to `talos-proxmox` (kubeconfig)
 - Cloudflare tunnel for the shop hostname
 
 ## Quick start
@@ -16,12 +16,10 @@ devenv shell
 doppler secrets get KUBECONFIG --plain --project talos-proxmox --config prod \
   > "$HOME/.kube/talos-prod.yaml"
 export KUBECONFIG="$HOME/.kube/talos-prod.yaml"
-kubectl create namespace ecommerce --dry-run=client -o yaml | kubectl apply -f -
-kubectl apply -f infra/k8s/doppler-token.prd.secret.yaml
-kubectl apply --server-side -f infra/argocd/project.yaml
-kubectl apply --server-side -f infra/argocd/prod/root.yaml
 # https://shop.phuchoang.sbs
 ```
+
+Nothing is applied by hand: the tenant root syncs `infra/argocd/app-of-apps` from the `deploy/<cluster>` branch that CI publishes.
 
 Before opening a PR, run `devenv tasks run repo:lint` (ast-grep rules, golangci-lint, chart validation and policies). Service tests run in CI; `scripts/check.sh [service]` runs them locally.
 
