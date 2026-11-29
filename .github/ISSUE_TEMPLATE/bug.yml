@@ -45,6 +45,6 @@ body:
     attributes:
       label: Environment
       description: e.g. Talos kubeconfig, Argo revision, shop.phuchoang.sbs
-      placeholder: talos-prod.yaml, prod-root tracking a feature branch
+      placeholder: talos-prod.yaml, marketplace root tracking a feature branch
     validations:
       required: false
