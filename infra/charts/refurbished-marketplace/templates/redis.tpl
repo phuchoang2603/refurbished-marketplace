@@ -24,8 +24,18 @@ metadata:
     argocd.argoproj.io/sync-wave: "3"
 spec:
   podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
     fsGroup: 1000
     fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
   kubernetesConfig:
     image: {{ $.Values.redis.image }}
     imagePullPolicy: IfNotPresent

@@ -24,4 +24,6 @@ COPY --from=builder /src/services/web/static /static
 
 EXPOSE 8080
 
+USER 65532:65532
+
 ENTRYPOINT ["/app/service"]

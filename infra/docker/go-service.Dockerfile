@@ -26,4 +26,6 @@ COPY --from=builder /out/${BUILD_BIN} /app/service
 
 EXPOSE ${EXPOSE_PORT}
 
+USER 65532:65532
+
 ENTRYPOINT ["/app/service"]
