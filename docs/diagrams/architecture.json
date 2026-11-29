@@ -229,7 +229,7 @@
       "box": [290, 1300, 430, 85],
       "title": "Argo CD / Helm",
       "tag": "GitOps",
-      "lines": ["platform root + marketplace prod-root"],
+      "lines": ["platform root + marketplace tenant root"],
       "icon": "service",
       "support": true
     },
