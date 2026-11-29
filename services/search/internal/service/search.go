@@ -36,7 +36,7 @@ func (s *Service) SearchProducts(ctx context.Context, query, merchantID string, 
 		req.Filter = fmt.Sprintf(`merchant_id = "%s"`, merchantID)
 	}
 
-	res, err := s.index.SearchRawWithContext(ctx, query, req)
+	res, err := s.index.SearchRaw(ctx, query, req)
 	if err != nil {
 		return nil, err
 	}
