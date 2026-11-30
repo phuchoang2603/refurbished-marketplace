@@ -1,6 +1,6 @@
 {{- range $name, $svc := .Values.services }}
 {{- if and $svc.enabled $svc.db }}
-{{- range $credential := list (dict "name" $svc.db.secretName "user" (default (printf "%s_app" $name) $svc.db.owner)) (dict "name" $svc.db.runtimeSecretName "user" $svc.db.runtimeRole) }}
+{{- range $credential := list (dict "name" $svc.db.secretName "user" (default (printf "%s_app" $name) $svc.db.owner)) (dict "name" $svc.db.runtimeSecretName "user" $svc.db.runtimeRole) (dict "name" $svc.db.cdcSecretName "user" $svc.db.cdcRole) }}
 ---
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: Password

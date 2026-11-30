@@ -65,12 +65,12 @@ entities:
         cleanupPolicy: compact
     connector:
       name: users-outbox
-      sourceSecretName: users-app
+      sourceSecretName: users-cdc
       databaseName: users_db
       databaseHost: marketplace-db-rw
       databasePort: 5432
       outboxTable: public.users_outbox
-      publicationAutocreateMode: filtered
+      publicationAutocreateMode: disabled
       snapshotMode: initial
   products:
     topics:
@@ -79,12 +79,12 @@ entities:
         retention: -1
     connector:
       name: products-postgres-outbox
-      sourceSecretName: products-app
+      sourceSecretName: products-cdc
       databaseHost: marketplace-db-rw
       databasePort: 5432
       databaseName: products_db
       outboxTable: public.products_outbox
-      publicationAutocreateMode: filtered
+      publicationAutocreateMode: disabled
       snapshotMode: initial
   checkout:
     topics:
@@ -102,12 +102,12 @@ entities:
         retention: 86400000
     connector:
       name: checkout-outbox
-      sourceSecretName: checkout-app
+      sourceSecretName: checkout-cdc
       databaseName: checkout_db
       databaseHost: marketplace-db-rw
       databasePort: 5432
       outboxTable: public.checkout_outbox
-      publicationAutocreateMode: filtered
+      publicationAutocreateMode: disabled
   orders:
     topics:
       - name: checkout.order-created.v1
@@ -121,12 +121,12 @@ entities:
         retention: 86400000
     connector:
       name: orders-outbox
-      sourceSecretName: orders-app
+      sourceSecretName: orders-cdc
       databaseName: orders_db
       databaseHost: marketplace-db-rw
       databasePort: 5432
       outboxTable: public.orders_outbox
-      publicationAutocreateMode: filtered
+      publicationAutocreateMode: disabled
   inventory:
     topics:
       - name: checkout.stock-reserved.v1
@@ -143,9 +143,9 @@ entities:
         retention: 86400000
     connector:
       name: inventory-outbox
-      sourceSecretName: inventory-app
+      sourceSecretName: inventory-cdc
       databaseName: inventory_db
       databaseHost: marketplace-db-rw
       databasePort: 5432
       outboxTable: public.inventory_outbox
-      publicationAutocreateMode: filtered
+      publicationAutocreateMode: disabled
