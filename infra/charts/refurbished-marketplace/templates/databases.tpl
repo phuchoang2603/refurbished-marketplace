@@ -31,13 +31,17 @@ spec:
 {{- range $name, $svc := $dbServices }}
       - name: {{ default (printf "%s_app" $name) $svc.db.owner | quote }}
         login: true
-        replication: true
         passwordSecret:
           name: {{ $svc.db.secretName }}
       - name: {{ $svc.db.runtimeRole | quote }}
         login: true
         passwordSecret:
           name: {{ $svc.db.runtimeSecretName }}
+      - name: {{ $svc.db.cdcRole | quote }}
+        login: true
+        replication: true
+        passwordSecret:
+          name: {{ $svc.db.cdcSecretName }}
 {{- end }}
   storage:
     size: {{ $.Values.database.storageSize | quote }}

@@ -162,6 +162,8 @@ services:
       secretName: users-app
       runtimeRole: users_runtime
       runtimeSecretName: users-runtime
+      cdcRole: users_cdc
+      cdcSecretName: users-cdc
       passwordKey: password
 
   products:
@@ -175,6 +177,8 @@ services:
       secretName: products-app
       runtimeRole: products_runtime
       runtimeSecretName: products-runtime
+      cdcRole: products_cdc
+      cdcSecretName: products-cdc
       passwordKey: password
 
   search:
@@ -205,6 +209,8 @@ services:
       secretName: inventory-app
       runtimeRole: inventory_runtime
       runtimeSecretName: inventory-runtime
+      cdcRole: inventory_cdc
+      cdcSecretName: inventory-cdc
       passwordKey: password
 
   orders:
@@ -221,6 +227,8 @@ services:
       secretName: orders-app
       runtimeRole: orders_runtime
       runtimeSecretName: orders-runtime
+      cdcRole: orders_cdc
+      cdcSecretName: orders-cdc
       passwordKey: password
 
   checkout:
@@ -240,6 +248,8 @@ services:
       secretName: checkout-app
       runtimeRole: checkout_runtime
       runtimeSecretName: checkout-runtime
+      cdcRole: checkout_cdc
+      cdcSecretName: checkout-cdc
       passwordKey: password
 
   cart:
