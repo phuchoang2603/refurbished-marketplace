@@ -36,7 +36,7 @@ metadata:
     strimzi.io/cluster: {{ $.Values.kafka.clusterName }}
 spec:
   partitions: {{ .partitions }}
-  replicas: {{ $.Values.kafka.replicas }}
+  replicas: {{ $.Values.kafka.replicationFactor }}
   config:
     retention.ms: {{ .retention }}
 {{- with .cleanupPolicy }}
