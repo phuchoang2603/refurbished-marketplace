@@ -1,11 +1,16 @@
+{{- $dbServices := dict }}
 {{- range $name, $svc := .Values.services }}
 {{- if and $svc.enabled $svc.db }}
-{{- $dbResources := default $.Values.defaults.dbResources $svc.db.resources }}
+{{- $_ := set $dbServices $name $svc }}
+{{- end }}
+{{- end }}
+{{- $initName := first (keys $dbServices | sortAlpha) }}
+{{- $initService := index $dbServices $initName }}
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: {{ printf "%s-db" $name }}
+  name: {{ $.Values.database.clusterName }}
   namespace: {{ $.Release.Namespace }}
   annotations:
     argocd.argoproj.io/sync-wave: "3"
@@ -15,13 +20,15 @@ spec:
     nodeSelector:
       {{- toYaml . | nindent 6 }}
   {{- end }}
-  instances: {{ default 1 $svc.db.instances }}
+  instances: {{ $.Values.database.instances }}
   postgresql:
     parameters:
       wal_level: "logical"
+      shared_buffers: {{ $.Values.database.sharedBuffers | quote }}
   managed:
     roles:
-      - name: {{ $svc.db.owner | quote }}
+{{- range $name, $svc := $dbServices }}
+      - name: {{ default (printf "%s_app" $name) $svc.db.owner | quote }}
         login: true
         replication: true
         passwordSecret:
@@ -30,17 +37,32 @@ spec:
         login: true
         passwordSecret:
           name: {{ $svc.db.runtimeSecretName }}
-  storage:
-    size: {{ default "512Mi" $svc.db.storageSize | quote }}
-{{- with $dbResources }}
-  resources:
-{{ toYaml . | nindent 4 }}
 {{- end }}
+  storage:
+    size: {{ $.Values.database.storageSize | quote }}
+  resources:
+    {{- toYaml $.Values.database.resources | nindent 4 }}
   bootstrap:
     initdb:
-      database: {{ $svc.db.name | quote }}
-      owner: {{ default (printf "%s_app" $name) $svc.db.owner | quote }}
+      database: {{ $initService.db.name | quote }}
+      owner: {{ default (printf "%s_app" $initName) $initService.db.owner | quote }}
       secret:
-        name: {{ $svc.db.secretName }}
+        name: {{ $initService.db.secretName }}
+{{- range $name, $svc := $dbServices }}
+{{- if ne $name $initName }}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: {{ printf "%s-%s" $.Values.database.clusterName $name }}
+  namespace: {{ $.Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+spec:
+  cluster:
+    name: {{ $.Values.database.clusterName }}
+  name: {{ $svc.db.name | quote }}
+  owner: {{ default (printf "%s_app" $name) $svc.db.owner | quote }}
+  ensure: present
 {{- end }}
 {{- end }}

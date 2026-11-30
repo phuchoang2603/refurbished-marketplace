@@ -35,9 +35,9 @@ securityContext:
       name: {{ .secret }}
       key: {{ .service.db.passwordKey }}
 - name: PGHOST
-  value: {{ .service.db.host | quote }}
+  value: {{ .database.host | quote }}
 - name: PGPORT
-  value: {{ .service.db.port | quote }}
+  value: {{ .database.port | quote }}
 - name: PGDATABASE
   value: {{ .service.db.name | quote }}
 - name: PGSSLMODE

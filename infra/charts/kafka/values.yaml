@@ -66,7 +66,7 @@ entities:
       name: users-outbox
       sourceSecretName: users-app
       databaseName: users_db
-      databaseHost: users-db-rw
+      databaseHost: marketplace-db-rw
       databasePort: 5432
       outboxTable: public.users_outbox
       publicationAutocreateMode: filtered
@@ -79,7 +79,7 @@ entities:
     connector:
       name: products-postgres-outbox
       sourceSecretName: products-app
-      databaseHost: products-db-rw
+      databaseHost: marketplace-db-rw
       databasePort: 5432
       databaseName: products_db
       outboxTable: public.products_outbox
@@ -103,7 +103,7 @@ entities:
       name: checkout-outbox
       sourceSecretName: checkout-app
       databaseName: checkout_db
-      databaseHost: checkout-db-rw
+      databaseHost: marketplace-db-rw
       databasePort: 5432
       outboxTable: public.checkout_outbox
       publicationAutocreateMode: filtered
@@ -122,7 +122,7 @@ entities:
       name: orders-outbox
       sourceSecretName: orders-app
       databaseName: orders_db
-      databaseHost: orders-db-rw
+      databaseHost: marketplace-db-rw
       databasePort: 5432
       outboxTable: public.orders_outbox
       publicationAutocreateMode: filtered
@@ -144,7 +144,7 @@ entities:
       name: inventory-outbox
       sourceSecretName: inventory-app
       databaseName: inventory_db
-      databaseHost: inventory-db-rw
+      databaseHost: marketplace-db-rw
       databasePort: 5432
       outboxTable: public.inventory_outbox
       publicationAutocreateMode: filtered
