@@ -3,4 +3,4 @@ meilisearch:
     requests:
       cpu: 250m
     limits:
-      memory: 512Mi
+      memory: 48Mi
