@@ -38,6 +38,8 @@ entityOperator:
 connect:
   clusterName: ecommerce-connect-cluster
   image: connect-debezium
+  tracesSampler: parentbased_always_on
+  tracesSamplerArg: "1"
   jvmOptions:
     "-Xms": 512m
     "-Xmx": 512m

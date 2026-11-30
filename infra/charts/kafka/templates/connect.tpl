@@ -66,6 +66,8 @@ spec:
         - name: OTEL_RESOURCE_ATTRIBUTES
           value: {{ printf "k8s.cluster.name=%s,deployment.environment=%s" .Values.global.clusterName .Values.global.environment | quote }}
         - name: OTEL_TRACES_SAMPLER
-          value: parentbased_always_on
+          value: {{ .Values.connect.tracesSampler | quote }}
+        - name: OTEL_TRACES_SAMPLER_ARG
+          value: {{ .Values.connect.tracesSamplerArg | quote }}
         - name: OTEL_PROPAGATORS
           value: tracecontext

@@ -17,3 +17,6 @@ apps:
   refurbished-marketplace:
     valueFiles:
       - values-dev.yaml
+  kafka:
+    valueFiles:
+      - values-dev.yaml
