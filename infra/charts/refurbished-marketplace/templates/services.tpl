@@ -123,7 +123,7 @@ spec:
             - name: OTEL_SERVICE_NAME
               value: {{ $name | quote }}
             - name: OTEL_TRACES_SAMPLER_ARG
-              value: "1"
+              value: {{ .tracesSamplerArg | quote }}
             - name: OTEL_METRIC_EXPORT_INTERVAL
               value: {{ $.Values.defaults.otel.metricExportInterval | default "30000" | quote }}
 {{- end }}

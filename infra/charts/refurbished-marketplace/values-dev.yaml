@@ -4,6 +4,7 @@ ingress:
 defaults:
   otel:
     metricExportInterval: "10000"
+    tracesSamplerArg: "0.1"
   resources:
     requests:
       cpu: 100m
