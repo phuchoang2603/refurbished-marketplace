@@ -56,10 +56,14 @@ spec:
         port: 9092
         type: internal
         tls: false
+        networkPolicyPeers:
+{{- include "kafka.clientPeers" . | nindent 10 }}
       - name: tls
         port: 9093
         type: internal
         tls: true
+        networkPolicyPeers:
+{{- include "kafka.clientPeers" . | nindent 10 }}
     config:
       auto.create.topics.enable: "false"
       offsets.topic.replication.factor: {{ .Values.kafka.replicationFactor }}
