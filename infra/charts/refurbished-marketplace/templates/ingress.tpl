@@ -61,12 +61,6 @@ spec:
       backendRefs:
         - name: web
           port: {{ $.Values.services.web.port }}
-{{- if $.Values.rollout.enabled }}
-          weight: 100
-        - name: web-canary
-          port: {{ $.Values.services.web.port }}
-          weight: 0
-{{- end }}
 {{- end }}
 ---
 apiVersion: security.istio.io/v1

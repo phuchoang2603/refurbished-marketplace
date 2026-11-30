@@ -23,16 +23,6 @@ apps:
     path: infra/charts/refurbished-marketplace
     releaseName: refurbished-marketplace
     injectGlobalImages: true
-    ignoreDifferences:
-      - group: ""
-        kind: Service
-        jqPathExpressions:
-          - .spec.selector["rollouts-pod-template-hash"]
-      - group: gateway.networking.k8s.io
-        kind: HTTPRoute
-        name: web
-        jqPathExpressions:
-          - .spec.rules[].backendRefs[].weight
   kafka:
     syncWave: "4"
     path: infra/charts/kafka
