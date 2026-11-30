@@ -39,6 +39,6 @@ See [gitops.md](gitops.md).
 | `shared/testutil/postgres/**`    | users, products, inventory, orders                    |
 | `shared/testutil/kafka/**`       | products, inventory, orders, search, checkout         |
 | `shared/testutil/meilisearch/**` | search                                                |
-| `shared/testutil/redis/**`       | cart, checkout                                        |
+| `shared/testutil/redis/**`       | cart                                                  |
 
 Formatting (`treefmt`) stays out of CI; `repo:lint` runs `buf lint` and fails when protobuf or sqlc output is stale. Changes to `devenv.*` trigger every service.

@@ -2,6 +2,7 @@ package accounts
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"testing"
@@ -10,7 +11,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/phuchoang2603/refurbished-marketplace/shared/messaging"
 	testkafka "github.com/phuchoang2603/refurbished-marketplace/shared/testutil/kafka"
-	testredis "github.com/phuchoang2603/refurbished-marketplace/shared/testutil/redis"
+	testpostgres "github.com/phuchoang2603/refurbished-marketplace/shared/testutil/postgres"
 	"github.com/twmb/franz-go/pkg/kgo"
 )
 
@@ -23,16 +24,30 @@ func accountRecord(t *testing.T, id string, offset int64) *kgo.Record {
 	return &kgo.Record{Topic: messaging.EventTypeAccountCreated, Key: []byte(id), Offset: offset, Value: payload}
 }
 
+func newAccountsDB(t *testing.T) *sql.DB {
+	t.Helper()
+	return testpostgres.SetupPostgresWithMigrations(t, testpostgres.Config{
+		Database: "checkout_test", Username: "checkout_test", Password: "checkout_test",
+	}, "../../db/migrations")
+}
+
+func resetProjection(t *testing.T, db *sql.DB) {
+	t.Helper()
+	if _, err := db.ExecContext(t.Context(), `DELETE FROM account_projection; UPDATE account_projection_checkpoint SET next_offset = 0`); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestIntegrationProjectionCheckpointRecovery(t *testing.T) {
-	client := testredis.SetupRedisContainer(t)
-	p := New(client)
+	db := newAccountsDB(t)
+	p := New(db)
 	id := uuid.NewString()
 	record := accountRecord(t, id, 4)
 	next, err := p.apply(t.Context(), 0, []*kgo.Record{record})
 	if err != nil || next != 5 {
 		t.Fatalf("next=%d err=%v", next, err)
 	}
-	restarted := New(client)
+	restarted := New(db)
 	saved, err := restarted.nextOffset(t.Context())
 	if err != nil || saved != next {
 		t.Fatalf("saved=%d err=%v", saved, err)
@@ -41,14 +56,15 @@ func TestIntegrationProjectionCheckpointRecovery(t *testing.T) {
 	if err != nil || len(times) != 2 || !times[0].Equal(times[1]) {
 		t.Fatalf("times=%v err=%v", times, err)
 	}
+	if _, err := restarted.CreatedAt(t.Context(), uuid.NewString()); err == nil {
+		t.Fatal("unprojected account was reported as present")
+	}
 	if _, err := p.apply(t.Context(), 0, []*kgo.Record{record}); !errors.Is(err, ErrCheckpointChanged) {
 		t.Fatalf("stale writer: %v", err)
 	}
-	if err := client.FlushDB(t.Context()).Err(); err != nil {
-		t.Fatal(err)
-	}
+	resetProjection(t, db)
 	if _, err := p.apply(t.Context(), 5, []*kgo.Record{accountRecord(t, uuid.NewString(), 5)}); !errors.Is(err, ErrCheckpointChanged) {
-		t.Fatalf("lost projection must reject advanced writer: %v", err)
+		t.Fatalf("reset projection must reject advanced writer: %v", err)
 	}
 	saved, err = restarted.nextOffset(t.Context())
 	if err != nil || saved != 0 {
@@ -63,21 +79,24 @@ func TestIntegrationProjectionCheckpointRecovery(t *testing.T) {
 }
 
 func TestIntegrationInvalidBatchIsAtomic(t *testing.T) {
-	client := testredis.SetupRedisContainer(t)
-	p := New(client)
-	id := uuid.NewString()
+	db := newAccountsDB(t)
+	p := New(db)
 	malformed := accountRecord(t, uuid.NewString(), 1)
 	malformed.Value = []byte(`{`)
-	if _, err := p.apply(t.Context(), 0, []*kgo.Record{accountRecord(t, id, 0), malformed}); err == nil {
+	if _, err := p.apply(t.Context(), 0, []*kgo.Record{accountRecord(t, uuid.NewString(), 0), malformed}); err == nil {
 		t.Fatal("accepted invalid batch")
 	}
-	if size := client.DBSize(t.Context()).Val(); size != 0 {
-		t.Fatalf("invalid batch wrote %d keys", size)
+	var rows int
+	if err := db.QueryRowContext(t.Context(), `SELECT count(*) FROM account_projection`).Scan(&rows); err != nil {
+		t.Fatal(err)
+	}
+	if offset, err := p.nextOffset(t.Context()); err != nil || rows != 0 || offset != 0 {
+		t.Fatalf("invalid batch wrote rows=%d offset=%d err=%v", rows, offset, err)
 	}
 }
 
-func TestIntegrationAccountConsumerReplaysAfterRedisLoss(t *testing.T) {
-	client := testredis.SetupRedisContainer(t)
+func TestIntegrationAccountConsumerRestartsAfterProjectionReset(t *testing.T) {
+	db := newAccountsDB(t)
 	kafka := testkafka.SetupKafka(t)
 	brokers, err := kafka.Brokers(t.Context())
 	if err != nil {
@@ -86,22 +105,20 @@ func TestIntegrationAccountConsumerReplaysAfterRedisLoss(t *testing.T) {
 	id := uuid.NewString()
 	record := accountRecord(t, id, 0)
 	testkafka.ProduceKafkaRecord(t, t.Context(), brokers, record.Topic, record.Value)
-	p := New(client)
+	p := New(db)
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	done := make(chan error, 1)
 	go func() { done <- p.Run(ctx, brokers) }()
 	waitForAccount(t, p, id, done)
-	if err := client.FlushDB(t.Context()).Err(); err != nil {
-		t.Fatal(err)
-	}
+	resetProjection(t, db)
 	select {
 	case err := <-done:
 		if !errors.Is(err, ErrCheckpointChanged) {
-			t.Fatalf("expected recovery restart, got %v", err)
+			t.Fatalf("expected restart after reset, got %v", err)
 		}
 	case <-time.After(15 * time.Second):
-		t.Fatal("consumer did not detect Redis loss while idle")
+		t.Fatal("consumer did not detect projection reset while idle")
 	}
 	go func() { done <- p.Run(ctx, brokers) }()
 	waitForAccount(t, p, id, done)
