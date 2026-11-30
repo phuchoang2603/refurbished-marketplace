@@ -58,7 +58,7 @@ mesh:
       requests:
         cpu: 50m
       limits:
-        memory: 256Mi
+        memory: 64Mi
   resilience:
     services:
       - users
@@ -137,7 +137,7 @@ defaults:
     requests:
       cpu: 50m
     limits:
-      memory: 512Mi
+      memory: 112Mi
 
 services:
   web:
@@ -293,5 +293,5 @@ redis:
     requests:
       cpu: 50m
     limits:
-      memory: 256Mi
-  maxMemory: 128mb
+      memory: 32Mi
+  maxMemory: 16mb
