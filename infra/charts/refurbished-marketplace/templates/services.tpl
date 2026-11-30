@@ -81,7 +81,7 @@ spec:
 {{- include "refurbished-marketplace.containerSecurityContext" . | nindent 10 }}
           args: [migrate]
           env:
-{{ include "refurbished-marketplace.postgresEnv" (dict "service" $svc "user" $owner "secret" $svc.db.secretName) | nindent 12 }}
+{{ include "refurbished-marketplace.postgresEnv" (dict "service" $svc "database" $.Values.database "user" $owner "secret" $svc.db.secretName) | nindent 12 }}
             - name: PG_RUNTIME_ROLE
               value: {{ $svc.db.runtimeRole | quote }}
           resources:
@@ -142,7 +142,7 @@ spec:
 {{- end }}
           env:
 {{- if $svc.db }}
-{{ include "refurbished-marketplace.postgresEnv" (dict "service" $svc "user" $svc.db.runtimeRole "secret" $svc.db.runtimeSecretName) | nindent 12 }}
+{{ include "refurbished-marketplace.postgresEnv" (dict "service" $svc "database" $.Values.database "user" $svc.db.runtimeRole "secret" $svc.db.runtimeSecretName) | nindent 12 }}
 {{- end }}
 {{- if $svc.meili }}
             - name: MEILI_URL

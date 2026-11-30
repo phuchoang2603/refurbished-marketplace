@@ -133,11 +133,19 @@ defaults:
       cpu: 25m
     limits:
       memory: 128Mi
-  dbResources:
+
+database:
+  clusterName: marketplace-db
+  host: marketplace-db-rw
+  port: 5432
+  instances: 1
+  storageSize: 5Gi
+  sharedBuffers: 68MB
+  resources:
     requests:
       cpu: 50m
     limits:
-      memory: 112Mi
+      memory: 272Mi
 
 services:
   web:
@@ -167,17 +175,12 @@ services:
       secretName: users-auth
       secretKey: JWT_SECRET
     db:
-      host: users-db-rw
-      port: 5432
       name: users_db
       owner: users_app
       secretName: users-app
       runtimeRole: users_runtime
       runtimeSecretName: users-runtime
-      usernameKey: username
       passwordKey: password
-      instances: 1
-      storageSize: 1Gi
 
   products:
     enabled: true
@@ -185,17 +188,12 @@ services:
     port: 9092
     protocol: grpc
     db:
-      host: products-db-rw
-      port: 5432
       name: products_db
       owner: products_app
       secretName: products-app
       runtimeRole: products_runtime
       runtimeSecretName: products-runtime
-      usernameKey: username
       passwordKey: password
-      instances: 1
-      storageSize: 1Gi
 
   search:
     enabled: true
@@ -220,17 +218,12 @@ services:
       KAFKA_GROUP_ID: inventory-service
       KAFKA_PRODUCT_CREATED_GROUP_ID: inventory-product-created
     db:
-      host: inventory-db-rw
-      port: 5432
       name: inventory_db
       owner: inventory_app
       secretName: inventory-app
       runtimeRole: inventory_runtime
       runtimeSecretName: inventory-runtime
-      usernameKey: username
       passwordKey: password
-      instances: 1
-      storageSize: 1Gi
 
   orders:
     enabled: true
@@ -241,17 +234,12 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: ecommerce-kafka-cluster-kafka-bootstrap:9092
       KAFKA_GROUP_ID: orders-service
     db:
-      host: orders-db-rw
-      port: 5432
       name: orders_db
       owner: orders_app
       secretName: orders-app
       runtimeRole: orders_runtime
       runtimeSecretName: orders-runtime
-      usernameKey: username
       passwordKey: password
-      instances: 1
-      storageSize: 1Gi
 
   checkout:
     enabled: true
@@ -266,17 +254,12 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: ecommerce-kafka-cluster-kafka-bootstrap:9092
       KAFKA_GROUP_ID: checkout-service
     db:
-      host: checkout-db-rw
-      port: 5432
       name: checkout_db
       owner: checkout_app
       secretName: checkout-app
       runtimeRole: checkout_runtime
       runtimeSecretName: checkout-runtime
-      usernameKey: username
       passwordKey: password
-      instances: 1
-      storageSize: 1Gi
 
   cart:
     enabled: true
