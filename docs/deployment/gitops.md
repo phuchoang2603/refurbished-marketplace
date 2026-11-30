@@ -92,9 +92,9 @@ The `platform` root owns the operators, CRDs, the Cloudflare tunnel and its clou
 
 CNPG PostgreSQL is the products catalog source of truth; Meilisearch is its storefront projection. The catalog cutover starts empty. Products uses the same Goose migration init container and separate owner/runtime roles as the other PostgreSQL services.
 
-Cart and Checkout use separate persistent `Redis` resources (`cart-redis` and `checkout-redis`) from the platform's OT-CONTAINER-KIT Redis operator. Both use AOF and `noeviction`; the checkout projection also recovers its account facts and checkpoint from the retained Users topic. Deploy the Users migration and connector before enabling the new checkout image, and wait for account replay before the checkout smoke test.
+Cart uses a persistent `Redis` resource (`cart-redis`) from the platform's OT-CONTAINER-KIT Redis operator, with AOF and `noeviction`. Checkout keeps its account projection and checkpoint in `checkout_db` and recovers them from the retained Users topic. Deploy the Users migration and connector before enabling the new checkout image, and wait for account replay before the checkout smoke test.
 
-Fresh installations start with empty cart and checkout Redis instances; no cart-data copy or legacy sidecar cutover is required. The release workflow publishes the chart revision and per-service commit tags to the environment deployment ref after affected images build.
+Fresh installations start with an empty cart Redis instance; no cart-data copy or legacy sidecar cutover is required. The release workflow publishes the chart revision and per-service commit tags to the environment deployment ref after affected images build.
 
 Each PostgreSQL service image supports `migrate`, using SQL embedded in the binary and Goose's Go SDK with a PostgreSQL advisory lock. A `migrate` init container runs before each application container; a failure blocks startup and Kubernetes retries it. There are no migration Jobs or separate migrator images. Existing `goose_db_version` history is preserved.
 

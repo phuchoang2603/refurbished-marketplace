@@ -250,7 +250,6 @@ services:
       secretName: users-auth
       secretKey: JWT_SECRET
     env:
-      REDIS_ADDR: checkout-redis:6379
       KAFKA_BOOTSTRAP_SERVERS: ecommerce-kafka-cluster-kafka-bootstrap:9092
       KAFKA_GROUP_ID: checkout-service
     db:

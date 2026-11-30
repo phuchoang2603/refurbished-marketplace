@@ -1,10 +1,9 @@
-{{- range $name := list "cart" "checkout" }}
-{{- if (index $.Values.services $name).enabled }}
+{{- if .Values.services.cart.enabled }}
 ---
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ $name }}-redis-config
+  name: cart-redis-config
   namespace: {{ $.Release.Namespace }}
   annotations:
     argocd.argoproj.io/sync-wave: "3"
@@ -18,7 +17,7 @@ data:
 apiVersion: redis.redis.opstreelabs.in/v1beta2
 kind: Redis
 metadata:
-  name: {{ $name }}-redis
+  name: cart-redis
   namespace: {{ $.Release.Namespace }}
   annotations:
     argocd.argoproj.io/sync-wave: "3"
@@ -42,7 +41,7 @@ spec:
     resources:
 {{ toYaml $.Values.redis.resources | nindent 6 }}
   redisConfig:
-    additionalRedisConfig: {{ $name }}-redis-config
+    additionalRedisConfig: cart-redis-config
   storage:
     keepAfterDelete: true
     volumeClaimTemplate:
@@ -51,5 +50,4 @@ spec:
         resources:
           requests:
             storage: {{ $.Values.redis.storageSize }}
-{{- end }}
 {{- end }}
