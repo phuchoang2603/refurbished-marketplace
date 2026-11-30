@@ -65,12 +65,7 @@ func main() {
 		}
 	}()
 
-	redisClient, err := runtime.OpenRedis(ctx, config.RedisAddr)
-	if err != nil {
-		sharedlog.Fatal("open account projection", "err", err)
-	}
-	defer func() { _ = redisClient.Close() }()
-	accountProjection := accounts.New(redisClient)
+	accountProjection := accounts.New(db)
 	checkoutService := service.New(db, config, accountProjection)
 	metricRegistration, err := checkoutService.RegisterMetrics()
 	if err != nil {

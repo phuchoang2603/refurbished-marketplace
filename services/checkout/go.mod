@@ -14,8 +14,6 @@ require (
 	github.com/phuchoang2603/refurbished-marketplace/shared/runtime v0.0.0
 	github.com/phuchoang2603/refurbished-marketplace/shared/testutil/kafka v0.0.0
 	github.com/phuchoang2603/refurbished-marketplace/shared/testutil/postgres v0.0.0
-	github.com/phuchoang2603/refurbished-marketplace/shared/testutil/redis v0.0.0
-	github.com/redis/go-redis/v9 v9.24.1
 	github.com/twmb/franz-go v1.22.3
 	go.opentelemetry.io/otel v1.47.0
 	go.opentelemetry.io/otel/metric v1.47.0
@@ -67,13 +65,13 @@ require (
 	github.com/pressly/goose/v3 v3.30.2 // indirect
 	github.com/redis/go-redis/extra/rediscmd/v9 v9.24.1 // indirect
 	github.com/redis/go-redis/extra/redisotel/v9 v9.24.1 // indirect
+	github.com/redis/go-redis/v9 v9.24.1 // indirect
 	github.com/shirou/gopsutil/v4 v4.26.10 // indirect
 	github.com/sirupsen/logrus v1.10.2 // indirect
 	github.com/stretchr/testify v1.12.1 // indirect
 	github.com/testcontainers/testcontainers-go v0.45.0 // indirect
 	github.com/testcontainers/testcontainers-go/modules/kafka v0.45.0 // indirect
 	github.com/testcontainers/testcontainers-go/modules/postgres v0.45.0 // indirect
-	github.com/testcontainers/testcontainers-go/modules/redis v0.45.0 // indirect
 	github.com/tklauser/go-sysconf v0.4.0 // indirect
 	github.com/tklauser/numcpus v0.12.0 // indirect
 	github.com/twmb/franz-go/pkg/kmsg v1.15.2 // indirect

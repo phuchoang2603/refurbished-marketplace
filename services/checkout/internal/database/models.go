@@ -12,6 +12,16 @@ import (
 	"github.com/google/uuid"
 )
 
+type AccountProjection struct {
+	UserID    uuid.UUID
+	CreatedAt time.Time
+}
+
+type AccountProjectionCheckpoint struct {
+	ID         int16
+	NextOffset int64
+}
+
 type Checkout struct {
 	ID                     uuid.UUID
 	BuyerUserID            uuid.UUID

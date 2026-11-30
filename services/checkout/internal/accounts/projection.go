@@ -2,53 +2,47 @@ package accounts
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strconv"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/phuchoang2603/refurbished-marketplace/services/checkout/internal/database"
 	"github.com/phuchoang2603/refurbished-marketplace/shared/messaging"
-	"github.com/redis/go-redis/v9"
 	"github.com/twmb/franz-go/pkg/kgo"
 )
 
-const (
-	projectionKey = "checkout:accounts:v1"
-	offsetField   = "_next_offset"
-)
-
-var ErrCheckpointChanged = errors.New("account projection checkpoint changed; reload from Redis")
-
-type redisStore interface {
-	HMGet(context.Context, string, ...string) *redis.SliceCmd
-	HGet(context.Context, string, string) *redis.StringCmd
-	Eval(context.Context, string, []string, ...interface{}) *redis.Cmd
-}
+var ErrCheckpointChanged = errors.New("account projection checkpoint changed; restart the projection")
 
 type Projection struct {
-	store redisStore
+	db      *sql.DB
+	queries *database.Queries
 }
 
-func New(client *redis.Client) *Projection {
-	return &Projection{store: client}
+type accountFact struct {
+	userID    uuid.UUID
+	createdAt time.Time
+}
+
+func New(db *sql.DB) *Projection {
+	return &Projection{db: db, queries: database.New(db)}
 }
 
 func (p *Projection) CreatedAt(ctx context.Context, ids ...string) ([]time.Time, error) {
-	values, err := p.store.HMGet(ctx, projectionKey, ids...).Result()
-	if err != nil {
-		return nil, fmt.Errorf("read account projection: %w", err)
-	}
 	times := make([]time.Time, len(ids))
-	for i, value := range values {
-		text, ok := value.(string)
-		if !ok {
+	for i, id := range ids {
+		userID, err := uuid.Parse(id)
+		if err != nil {
+			return nil, fmt.Errorf("parse account id: %w", err)
+		}
+		created, err := p.queries.GetAccountCreatedAt(ctx, userID)
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errors.New("account not projected yet")
 		}
-		created, err := time.Parse(time.RFC3339Nano, text)
-		if err != nil || created.IsZero() {
-			return nil, errors.New("invalid projected account time")
+		if err != nil {
+			return nil, fmt.Errorf("read account projection: %w", err)
 		}
 		times[i] = created.UTC()
 	}
@@ -56,33 +50,18 @@ func (p *Projection) CreatedAt(ctx context.Context, ids ...string) ([]time.Time,
 }
 
 func (p *Projection) nextOffset(ctx context.Context) (int64, error) {
-	value, err := p.store.HGet(ctx, projectionKey, offsetField).Result()
-	if errors.Is(err, redis.Nil) {
-		return 0, nil
-	}
+	offset, err := p.queries.GetAccountProjectionOffset(ctx)
 	if err != nil {
-		return 0, err
-	}
-	offset, err := strconv.ParseInt(value, 10, 64)
-	if err != nil || offset < 0 {
-		return 0, errors.New("invalid account projection checkpoint")
+		return 0, fmt.Errorf("read account projection checkpoint: %w", err)
 	}
 	return offset, nil
 }
-
-const applyBatch = `
-if (redis.call('HGET', KEYS[1], '_next_offset') or '0') ~= ARGV[1] then
-    return 0
-end
-redis.call('HSET', KEYS[1], unpack(ARGV, 2))
-return 1
-`
 
 func (p *Projection) apply(ctx context.Context, expected int64, records []*kgo.Record) (int64, error) {
 	if len(records) == 0 {
 		return expected, nil
 	}
-	args := []interface{}{strconv.FormatInt(expected, 10)}
+	facts := make([]accountFact, 0, len(records))
 	next := expected
 	for _, record := range records {
 		if record.Topic != messaging.EventTypeAccountCreated || record.Partition != 0 || record.Offset < next {
@@ -96,16 +75,30 @@ func (p *Projection) apply(ctx context.Context, expected int64, records []*kgo.R
 		if err != nil || id == uuid.Nil || id.String() != event.UserID || event.CreatedAt.IsZero() {
 			return expected, errors.New("invalid account facts")
 		}
-		args = append(args, event.UserID, event.CreatedAt.UTC().Format(time.RFC3339Nano))
+		facts = append(facts, accountFact{userID: id, createdAt: event.CreatedAt.UTC()})
 		next = record.Offset + 1
 	}
-	args = append(args, offsetField, strconv.FormatInt(next, 10))
-	applied, err := p.store.Eval(ctx, applyBatch, []string{projectionKey}, args...).Int()
+
+	tx, err := p.db.BeginTx(ctx, nil)
 	if err != nil {
-		return expected, fmt.Errorf("persist account projection: %w", err)
+		return expected, fmt.Errorf("begin account projection: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	queries := p.queries.WithTx(tx)
+	for _, fact := range facts {
+		if err := queries.UpsertAccountCreated(ctx, database.UpsertAccountCreatedParams{UserID: fact.userID, CreatedAt: fact.createdAt}); err != nil {
+			return expected, fmt.Errorf("persist account projection: %w", err)
+		}
+	}
+	applied, err := queries.AdvanceAccountProjection(ctx, database.AdvanceAccountProjectionParams{NextOffset: next, ExpectedOffset: expected})
+	if err != nil {
+		return expected, fmt.Errorf("advance account projection: %w", err)
 	}
 	if applied != 1 {
 		return expected, ErrCheckpointChanged
+	}
+	if err := tx.Commit(); err != nil {
+		return expected, fmt.Errorf("commit account projection: %w", err)
 	}
 	return next, nil
 }
