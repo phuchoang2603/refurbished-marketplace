@@ -6,15 +6,9 @@
 {{- end }}
 {{- $resources := default $.Values.defaults.resources $svc.resources }}
 {{- $initResources := default $.Values.defaults.initResources $svc.initResources }}
-{{- $canary := and (eq $name "web") $.Values.rollout.enabled }}
 ---
-{{- if $canary }}
-apiVersion: argoproj.io/v1alpha1
-kind: Rollout
-{{- else }}
 apiVersion: apps/v1
 kind: Deployment
-{{- end }}
 metadata:
   name: {{ $name }}
   namespace: {{ $.Release.Namespace }}
@@ -24,37 +18,6 @@ metadata:
     app: {{ $name }}
 spec:
   replicas: {{ default 1 $svc.replicas }}
-{{- if $canary }}
-  revisionHistoryLimit: 2
-  minReadySeconds: 5
-  progressDeadlineSeconds: 600
-  progressDeadlineAbort: true
-  strategy:
-    canary:
-      stableService: web
-      canaryService: web-canary
-      maxSurge: 1
-      maxUnavailable: 0
-      scaleDownDelaySeconds: 30
-      abortScaleDownDelaySeconds: 30
-      trafficRouting:
-        plugins:
-          argoproj-labs/gatewayAPI:
-            httpRoutes:
-              - name: web
-            namespace: {{ $.Release.Namespace }}
-      steps:
-{{- range $.Values.rollout.weights }}
-        - setWeight: {{ . }}
-        - analysis:
-            templates:
-              - templateName: web-catalog
-            args:
-              - name: revision
-                valueFrom:
-                  podTemplateHashValue: Latest
-{{- end }}
-{{- end }}
   selector:
     matchLabels:
       app: {{ $name }}
@@ -103,20 +66,6 @@ spec:
 {{- end }}
 {{- end }}
       containers:
-{{- range $sidecar := $svc.sidecars }}
-        - name: {{ $sidecar.name }}
-          image: {{ $sidecar.image }}
-          imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
-{{- include "refurbished-marketplace.containerSecurityContext" . | nindent 10 }}
-{{- with $sidecar.port }}
-          ports:
-            - containerPort: {{ . }}
-{{- end }}
-{{- with ($sidecar.resources | default $.Values.defaults.sidecarResources) }}
-          resources:
-{{ toYaml . | nindent 12 }}
-{{- end }}
-{{- end }}
         - name: {{ $name }}
           image: {{ include "refurbished-marketplace.image" (list $ $svc.image) }}
           imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
@@ -165,18 +114,12 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.uid
-{{- if $canary }}
-            - name: ROLLOUT_REVISION
-              valueFrom:
-                fieldRef:
-                  fieldPath: metadata.labels['rollouts-pod-template-hash']
-{{- end }}
             - name: OTEL_EXPORTER_OTLP_METRICS_ENDPOINT
               value: {{ .metricsEndpoint | quote }}
             - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
               value: {{ .tracesEndpoint | quote }}
             - name: OTEL_RESOURCE_ATTRIBUTES
-              value: {{ printf "k8s.cluster.name=%s,deployment.environment=%s,k8s.namespace.name=%s,service.instance.id=$(POD_UID)%s" $.Values.global.clusterName $.Values.global.environment $.Release.Namespace (ternary ",rollout.revision=$(ROLLOUT_REVISION)" "" $canary) | quote }}
+              value: {{ printf "k8s.cluster.name=%s,deployment.environment=%s,k8s.namespace.name=%s,service.instance.id=$(POD_UID)" $.Values.global.clusterName $.Values.global.environment $.Release.Namespace | quote }}
             - name: OTEL_SERVICE_NAME
               value: {{ $name | quote }}
             - name: OTEL_TRACES_SAMPLER_ARG

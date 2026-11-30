@@ -36,10 +36,6 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: {{ $.Values.tenant }}
-{{- with $app.ignoreDifferences }}
-  ignoreDifferences:
-{{- toYaml . | nindent 4 }}
-{{- end }}
   syncPolicy:
     automated:
       prune: true
@@ -49,7 +45,4 @@ spec:
     syncOptions:
       - ServerSideApply=true
       - SkipDryRunOnMissingResource=true
-{{- if $app.ignoreDifferences }}
-      - RespectIgnoreDifferences=true
-{{- end }}
 {{- end }}

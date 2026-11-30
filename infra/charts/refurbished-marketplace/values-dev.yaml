@@ -1,9 +1,6 @@
 ingress:
   webHostname: shop.phuchoang.sbs
 
-rollout:
-  enabled: false
-
 defaults:
   otel:
     metricExportInterval: "10000"
