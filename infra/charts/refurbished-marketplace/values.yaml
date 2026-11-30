@@ -121,12 +121,13 @@ database:
   port: 5432
   instances: 1
   storageSize: 5Gi
-  sharedBuffers: 68MB
+  sharedBuffers: 224MB
+  maxConnections: 200
   resources:
     requests:
       cpu: 50m
     limits:
-      memory: 272Mi
+      memory: 896Mi
 
 services:
   web:

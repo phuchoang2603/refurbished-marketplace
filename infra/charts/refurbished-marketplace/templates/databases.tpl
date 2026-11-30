@@ -25,6 +25,7 @@ spec:
     parameters:
       wal_level: "logical"
       shared_buffers: {{ $.Values.database.sharedBuffers | quote }}
+      max_connections: {{ $.Values.database.maxConnections | quote }}
   managed:
     roles:
 {{- range $name, $svc := $dbServices }}
