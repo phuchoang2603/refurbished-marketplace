@@ -7,6 +7,7 @@ global:
 
 kafka:
   clusterName: ecommerce-kafka-cluster
+  clientServices: [search, inventory, orders, checkout]
   version: 4.3.2
   metadataVersion: 4.3-IV0
   replicas: 1
