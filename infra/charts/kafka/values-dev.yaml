@@ -1,0 +1,3 @@
+connect:
+  tracesSampler: parentbased_traceidratio
+  tracesSamplerArg: "0.1"
