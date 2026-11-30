@@ -293,5 +293,5 @@ redis:
     requests:
       cpu: 50m
     limits:
-      memory: 32Mi
-  maxMemory: 16mb
+      memory: 128Mi
+  maxMemory: 64mb
