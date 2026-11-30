@@ -61,7 +61,7 @@ func TestGatewaySnapshotRefusesMissingAccountFacts(t *testing.T) {
 		}
 	}
 	for _, lookup := range []Accounts{nil, accountsFunc(func(context.Context, ...string) ([]time.Time, error) {
-		return nil, errors.New("redis unavailable")
+		return nil, errors.New("account projection unavailable")
 	})} {
 		svc := New(nil, Config{}, lookup)
 		_, err := svc.freezeGatewaySnapshot(t.Context(), &checkoutv1.SubmitCheckoutRequest{}, uuid.New())
