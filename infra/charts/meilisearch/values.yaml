@@ -18,8 +18,3 @@ meilisearch:
   persistence:
     enabled: true
     size: 2Gi
-  resources:
-    requests:
-      cpu: 50m
-    limits:
-      memory: 256Mi
