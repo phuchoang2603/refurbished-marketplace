@@ -15,7 +15,6 @@ defaults:
 
 services:
   web:
-    replicas: 2
     env:
       PPROF_ENABLED: "true"
       PUBLIC_BASE_URL: https://shop.phuchoang.sbs
