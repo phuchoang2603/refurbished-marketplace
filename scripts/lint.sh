@@ -33,7 +33,7 @@ charts() {
       fi
       helm lint "$chart" "${values[@]}"
       rendered=$(helm template "$name" "$chart" --namespace marketplace "${values[@]}")
-      conftest test --combine --policy policy --namespace images --namespace secrets - <<<"$rendered"
+      conftest test --combine --policy policy --namespace images --namespace secrets --namespace mesh.networkpolicy - <<<"$rendered"
       if [ "$name" = refurbished-marketplace ]; then
         conftest test --combine --policy policy --namespace mesh - <<<"$rendered"
       fi
