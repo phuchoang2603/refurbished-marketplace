@@ -17,11 +17,12 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+const defaultGRPCShutdownTimeout = 30 * time.Second
+
 type GRPCServerConfig struct {
-	Addr            string
-	ServiceName     string
-	Register        func(*grpc.Server)
-	ShutdownTimeout time.Duration
+	Addr        string
+	ServiceName string
+	Register    func(*grpc.Server)
 }
 
 func ServeGRPC(ctx context.Context, cfg GRPCServerConfig) error {
@@ -38,10 +39,6 @@ func ServeGRPC(ctx context.Context, cfg GRPCServerConfig) error {
 	cfg.Register(server)
 	reflection.Register(server)
 
-	shutdownTimeout := cfg.ShutdownTimeout
-	if shutdownTimeout <= 0 {
-		shutdownTimeout = 30 * time.Second
-	}
 	errCh := make(chan error, 1)
 	go func() { errCh <- server.Serve(lis) }()
 	sharedlog.Info("starting grpc service", "addr", cfg.Addr)
@@ -53,7 +50,7 @@ func ServeGRPC(ctx context.Context, cfg GRPCServerConfig) error {
 	}
 	stopped := make(chan struct{})
 	go func() { server.GracefulStop(); close(stopped) }()
-	timer := time.NewTimer(shutdownTimeout)
+	timer := time.NewTimer(defaultGRPCShutdownTimeout)
 	defer timer.Stop()
 	select {
 	case <-stopped:

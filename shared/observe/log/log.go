@@ -89,18 +89,6 @@ func FatalContext(ctx context.Context, msg string, args ...any) {
 	os.Exit(1)
 }
 
-// Attr helpers are for LogAttrs / typed slog.Attr call sites. Prefer Key*
-// constants with InfoContext key/value pairs for normal call sites.
-func AttrOrderID(id string) slog.Attr     { return slog.String(KeyOrderID, id) }
-func AttrMerchantID(id string) slog.Attr  { return slog.String(KeyMerchantID, id) }
-func AttrBuyerUserID(id string) slog.Attr { return slog.String(KeyBuyerUserID, id) }
-func AttrStatus(status string) slog.Attr  { return slog.String(KeyStatus, status) }
-func AttrOutcome(outcome string) slog.Attr {
-	return slog.String(KeyOutcome, outcome)
-}
-func AttrEventType(t string) slog.Attr { return slog.String(KeyEventType, t) }
-func AttrErr(err error) slog.Attr      { return slog.Any(KeyErr, err) }
-
 type traceHandler struct {
 	slog.Handler
 }
