@@ -3,6 +3,7 @@ package messaging
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	sharedlog "github.com/phuchoang2603/refurbished-marketplace/shared/observe/log"
 
@@ -71,11 +72,20 @@ func NewKafkaConsumer(cfg KafkaConsumerConfig, h KafkaHandler) (*KafkaConsumer, 
 	return &KafkaConsumer{client: cl, handler: h, tracerName: name}, nil
 }
 
-func (c *KafkaConsumer) Close() error {
+func (c *KafkaConsumer) Close() {
 	if c.client != nil {
 		c.client.Close()
 	}
-	return nil
+}
+
+func RunConsumer(ctx context.Context, cfg KafkaConsumerConfig, h KafkaHandler) error {
+	consumer, err := NewKafkaConsumer(cfg, h)
+	if err != nil {
+		return err
+	}
+	defer consumer.Close()
+	sharedlog.Info("kafka consumer started", "topics", strings.Join(cfg.Topics, ","), "group", cfg.GroupID)
+	return consumer.Run(ctx)
 }
 
 func (c *KafkaConsumer) Run(ctx context.Context) error {
