@@ -5,7 +5,7 @@ Products persists listings and a ProductCreated outbox row in CNPG PostgreSQL. D
 ## Ownership
 
 - Products owns listing identity, name, description, price, merchant, category and condition in PostgreSQL `products_db.public.products`. Requested initial quantity is creation intent carried in the event, not live catalog stock. Products does not query Meilisearch or consume Kafka.
-- Inventory Postgres owns available/reserved quantity, reservations, seed intent, inbox, and outbox. Web calls stock reads and ReserveStock; products never calls inventory.
+- Inventory Postgres owns available/reserved quantity, reservations, seed intent, inbox, and outbox. Web calls stock reads, and Checkout drives reservations through Kafka commands; products never calls inventory.
 - Search owns the storefront catalog projection: Kafka consume, Meilisearch upsert, and gRPC `SearchProducts`. It does not persist listings or stock and does not rebuild from PostgreSQL.
 - Cart Redis owns displayed product snapshots and requested cart quantities.
 - Meilisearch is the browse/seller-list read model, never the checkout source of truth.
@@ -37,7 +37,7 @@ flowchart LR
   S --> M
   W -->|"SearchProducts browse, text query, seller list"| S
   W -->|"GetProductByID"| P
-  W -->|"GetStock / ReserveStock"| I
+  W -->|"GetStock"| I
 ```
 
 ```mermaid
@@ -94,8 +94,7 @@ sequenceDiagram
   W->>C: AddCartItem name, price, quantity
   B->>W: Checkout selected merchant
   W->>P: GetProductsByIDs for current prices
-  W->>I: ReserveStock for created order
-  Note over W,I: Hosted payment only after successful reserve
+  Note over W,I: Checkout sends the prepare command; hosted payment opens only after a durable reserve result
 ```
 
 ## Later follow-up
