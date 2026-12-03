@@ -28,23 +28,9 @@ templ CardDescription(args CardDescriptionArgs) {
 	</div>
 }
 
-templ CardAction(args CardActionArgs) {
-	{{ classes := cardActionVariants(args.Class) }}
-	<div data-slot="card-action" class={ classes } { args.Attributes... }>
-		{ children... }
-	</div>
-}
-
 templ CardContent(args CardContentArgs) {
 	{{ classes := cardContentVariants(args.Class) }}
 	<div data-slot="card-content" class={ classes } { args.Attributes... }>
-		{ children... }
-	</div>
-}
-
-templ CardFooter(args CardFooterArgs) {
-	{{ classes := cardFooterVariants(args.Class) }}
-	<div data-slot="card-footer" class={ classes } { args.Attributes... }>
 		{ children... }
 	</div>
 }

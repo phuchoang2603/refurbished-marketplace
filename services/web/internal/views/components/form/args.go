@@ -25,10 +25,3 @@ type FormDescriptionArgs struct {
 	Class      string
 	Attributes templ.Attributes
 }
-
-type FormMessageArgs struct {
-	ID         string
-	Message    string
-	Class      string
-	Attributes templ.Attributes
-}

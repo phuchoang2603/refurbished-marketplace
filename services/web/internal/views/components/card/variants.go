@@ -20,14 +20,6 @@ func cardDescriptionVariants(className string) string {
 	return twmerge.Merge("text-muted-foreground text-sm", className)
 }
 
-func cardActionVariants(className string) string {
-	return twmerge.Merge("self-start justify-self-end", className)
-}
-
 func cardContentVariants(className string) string {
 	return twmerge.Merge("px-6", className)
-}
-
-func cardFooterVariants(className string) string {
-	return twmerge.Merge("flex items-center px-6", className)
 }

@@ -52,23 +52,3 @@ templ FormDescription(args FormDescriptionArgs) {
 		{ children... }
 	</p>
 }
-
-templ FormMessage(args FormMessageArgs) {
-	if args.Message != "" {
-		{{ classes := formMessageVariants(args.Class) }}
-		<p
-			data-slot="form-message"
-			if args.ID != "" {
-				id={ args.ID }
-			}
-			class={ classes }
-			{ args.Attributes... }
-		>
-			if args.Message != "" {
-				{ args.Message }
-			} else {
-				{ children... }
-			}
-		</p>
-	}
-}
