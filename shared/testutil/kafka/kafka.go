@@ -63,7 +63,7 @@ func StartKafkaConsumer(t *testing.T, ctx context.Context, brokers []string, gro
 	if err != nil {
 		t.Fatalf("NewKafkaConsumer: %v", err)
 	}
-	t.Cleanup(func() { _ = consumer.Close() })
+	t.Cleanup(consumer.Close)
 
 	runCtx, cancel := context.WithCancel(ctx)
 	errCh := make(chan error, 1)

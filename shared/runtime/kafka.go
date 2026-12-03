@@ -3,7 +3,6 @@ package runtime
 import (
 	"context"
 	"errors"
-	"os"
 	"sync"
 	"time"
 
@@ -13,16 +12,9 @@ import (
 )
 
 func StartKafkaConsumer(ctx context.Context, wg *sync.WaitGroup, run func(ctx context.Context, brokers []string) error) {
-	raw := os.Getenv("KAFKA_BOOTSTRAP_SERVERS")
-	if raw == "" {
-		sharedlog.Info("KAFKA_BOOTSTRAP_SERVERS not set; skipping Kafka consumer")
-		return
-	}
-
-	brokers := messaging.ParseBootstrapServers(raw)
+	brokers := messaging.ParseBootstrapServers(MustEnv("KAFKA_BOOTSTRAP_SERVERS"))
 	if len(brokers) == 0 {
-		sharedlog.Info("KAFKA_BOOTSTRAP_SERVERS has no brokers after parsing; skipping Kafka consumer")
-		return
+		sharedlog.Fatal("KAFKA_BOOTSTRAP_SERVERS has no brokers")
 	}
 
 	wg.Go(func() {
