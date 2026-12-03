@@ -22,17 +22,7 @@ type CardDescriptionArgs struct {
 	Attributes templ.Attributes
 }
 
-type CardActionArgs struct {
-	Class      string
-	Attributes templ.Attributes
-}
-
 type CardContentArgs struct {
-	Class      string
-	Attributes templ.Attributes
-}
-
-type CardFooterArgs struct {
 	Class      string
 	Attributes templ.Attributes
 }

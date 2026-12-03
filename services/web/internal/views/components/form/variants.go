@@ -17,7 +17,3 @@ func formLabelVariants(className string, hasError bool) string {
 func formDescriptionVariants(className string) string {
 	return twmerge.Merge("text-muted-foreground text-sm", className)
 }
-
-func formMessageVariants(className string) string {
-	return twmerge.Merge("text-destructive text-sm", className)
-}
