@@ -9,11 +9,6 @@ RETURNING
     inventory_reservations.created_at,
     inventory_reservations.updated_at;
 
--- name: CountInventoryReservationsByOrderID :one
-SELECT count(*)::int AS count
-FROM inventory_reservations
-WHERE order_id = $1;
-
 -- name: ListActiveInventoryReservationsByOrderID :many
 SELECT
     inventory_reservations.order_id,

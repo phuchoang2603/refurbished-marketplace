@@ -2,6 +2,7 @@ package service
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"time"
@@ -18,12 +19,14 @@ type Config struct {
 	CartTTL   time.Duration
 }
 
-func LoadConfig() Config {
+func LoadConfig() (Config, error) {
 	ttl := defaultCartTTL
 	if raw := strings.TrimSpace(os.Getenv("CART_TTL")); raw != "" {
-		if parsed, err := time.ParseDuration(raw); err == nil && parsed > 0 {
-			ttl = parsed
+		parsed, err := time.ParseDuration(raw)
+		if err != nil {
+			return Config{}, fmt.Errorf("CART_TTL: %w", err)
 		}
+		ttl = parsed
 	}
 
 	cfg := Config{
@@ -34,7 +37,7 @@ func LoadConfig() Config {
 	if cfg.GRPCAddr == "" {
 		cfg.GRPCAddr = defaultCartGRPCAddr
 	}
-	return cfg
+	return cfg, nil
 }
 
 func ValidateConfig(cfg Config) error {

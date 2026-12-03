@@ -14,7 +14,7 @@ Learning project for distributed Go services around a refurbished-goods marketpl
 | `services/users`     | Identity and sessions         | JWT, refresh tokens, PostgreSQL                    |
 | `services/products`  | Listing identity              | PostgreSQL products + outbox; no stock             |
 | `services/search`    | Storefront catalog read model | Kafka → Meilisearch; `SearchProducts`              |
-| `services/inventory` | Stock and reservations        | PostgreSQL, `ReserveStock`, Kafka consumers        |
+| `services/inventory` | Stock and reservations        | PostgreSQL, Kafka checkout commands                |
 | `services/cart`      | Ephemeral carts               | Redis/Valkey; merchant + name/price snapshots      |
 | `services/orders`    | Order lifecycle               | Merchant-scoped PostgreSQL, outbox/Kafka           |
 | `services/checkout`  | Durable checkout saga         | External gateway API and signed webhooks           |

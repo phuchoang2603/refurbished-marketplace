@@ -18,7 +18,10 @@ import (
 
 func main() {
 	runtime.InitLogging("cart")
-	cfg := service.LoadConfig()
+	cfg, err := service.LoadConfig()
+	if err != nil {
+		sharedlog.Fatal("config", "err", err)
+	}
 	if err := service.ValidateConfig(cfg); err != nil {
 		sharedlog.Fatal("config", "err", err)
 	}

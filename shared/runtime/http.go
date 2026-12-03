@@ -13,10 +13,9 @@ import (
 const defaultHTTPShutdownTimeout = 30 * time.Second
 
 type HTTPServerConfig struct {
-	Addr            string
-	ServiceName     string
-	Handler         http.Handler
-	ShutdownTimeout time.Duration
+	Addr        string
+	ServiceName string
+	Handler     http.Handler
 }
 
 func ServeHTTP(ctx context.Context, cfg HTTPServerConfig) error {
@@ -28,11 +27,6 @@ func ServeHTTP(ctx context.Context, cfg HTTPServerConfig) error {
 		Handler:           cfg.Handler,
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       60 * time.Second,
-	}
-
-	shutdownTimeout := cfg.ShutdownTimeout
-	if shutdownTimeout <= 0 {
-		shutdownTimeout = defaultHTTPShutdownTimeout
 	}
 
 	errCh := make(chan error, 1)
@@ -49,7 +43,7 @@ func ServeHTTP(ctx context.Context, cfg HTTPServerConfig) error {
 	case <-ctx.Done():
 	}
 
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), defaultHTTPShutdownTimeout)
 	defer cancel()
 
 	if err := srv.Shutdown(shutdownCtx); err != nil {

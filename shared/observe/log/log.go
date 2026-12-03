@@ -10,16 +10,10 @@ import (
 
 // Common attribute keys for cross-service LogSQL filters.
 const (
-	KeyService     = "service"
-	KeyTraceID     = "trace_id"
-	KeySpanID      = "span_id"
-	KeyOrderID     = "order_id"
-	KeyMerchantID  = "merchant_id"
-	KeyBuyerUserID = "buyer_user_id"
-	KeyStatus      = "status"
-	KeyOutcome     = "outcome"
-	KeyEventType   = "event_type"
-	KeyErr         = "err"
+	KeyService = "service"
+	KeyTraceID = "trace_id"
+	KeySpanID  = "span_id"
+	KeyErr     = "err"
 )
 
 // Init configures the process default logger as JSON to stdout with a service
@@ -88,18 +82,6 @@ func FatalContext(ctx context.Context, msg string, args ...any) {
 	ErrorContext(ctx, msg, args...)
 	os.Exit(1)
 }
-
-// Attr helpers are for LogAttrs / typed slog.Attr call sites. Prefer Key*
-// constants with InfoContext key/value pairs for normal call sites.
-func AttrOrderID(id string) slog.Attr     { return slog.String(KeyOrderID, id) }
-func AttrMerchantID(id string) slog.Attr  { return slog.String(KeyMerchantID, id) }
-func AttrBuyerUserID(id string) slog.Attr { return slog.String(KeyBuyerUserID, id) }
-func AttrStatus(status string) slog.Attr  { return slog.String(KeyStatus, status) }
-func AttrOutcome(outcome string) slog.Attr {
-	return slog.String(KeyOutcome, outcome)
-}
-func AttrEventType(t string) slog.Attr { return slog.String(KeyEventType, t) }
-func AttrErr(err error) slog.Attr      { return slog.Any(KeyErr, err) }
 
 type traceHandler struct {
 	slog.Handler

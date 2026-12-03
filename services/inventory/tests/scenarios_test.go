@@ -9,6 +9,7 @@ import (
 	"github.com/phuchoang2603/refurbished-marketplace/services/inventory/internal/grpcserver"
 	"github.com/phuchoang2603/refurbished-marketplace/services/inventory/internal/service"
 	"github.com/phuchoang2603/refurbished-marketplace/shared/messaging"
+	checkoutv1 "github.com/phuchoang2603/refurbished-marketplace/shared/proto/checkout/v1"
 	inventoryv1 "github.com/phuchoang2603/refurbished-marketplace/shared/proto/inventory/v1"
 	productsv1 "github.com/phuchoang2603/refurbished-marketplace/shared/proto/products/v1"
 	"google.golang.org/grpc/codes"
@@ -34,37 +35,6 @@ func assertStock(t *testing.T, svc *service.Service, id uuid.UUID, available, re
 	}
 	if got.AvailableQty != available || got.ReservedQty != reserved {
 		t.Fatalf("stock = %+v, want %d/%d", got, available, reserved)
-	}
-}
-
-func TestReserveFullOrderFailureIsAtomic(t *testing.T) {
-	db := newInventoryDB(t)
-	svc := service.New(db)
-	for _, missing := range []bool{false, true} {
-		first, second, order := uuid.New(), uuid.New(), uuid.New()
-		if _, err := svc.EnsureStock(t.Context(), first, 5); err != nil {
-			t.Fatal(err)
-		}
-		if !missing {
-			if _, err := svc.EnsureStock(t.Context(), second, 1); err != nil {
-				t.Fatal(err)
-			}
-		}
-		err := svc.ReserveStock(t.Context(), order, uuid.New(), 1000, []service.ReservationItemInput{{ProductID: first, Quantity: 2}, {ProductID: second, Quantity: 2}})
-		want := service.ErrInsufficientStock
-		if missing {
-			want = service.ErrInventoryNotFound
-		}
-		if !errors.Is(err, want) {
-			t.Fatalf("reserve error = %v, want %v", err, want)
-		}
-		assertStock(t, svc, first, 5, 0)
-		if n := scalar(t, db, "SELECT count(*) FROM inventory_reservations WHERE order_id=$1", order); n != 0 {
-			t.Fatalf("partial reservations = %d", n)
-		}
-		if n := scalar(t, db, "SELECT count(*) FROM inventory_outbox WHERE aggregate_id=$1 AND event_type=$2", order, messaging.EventTypeInventoryReservationFailed); n != 1 {
-			t.Fatalf("failure events = %d", n)
-		}
 	}
 }
 
@@ -119,7 +89,11 @@ func TestProductCreatedIdempotencyAndValidation(t *testing.T) {
 		}
 		assertStock(t, svc, id, qty, 0)
 		if qty > 0 {
-			if err := svc.ReserveStock(t.Context(), uuid.New(), uuid.New(), 1000, []service.ReservationItemInput{{ProductID: id, Quantity: 2}}); err != nil {
+			prepare := stockRecord(t, uuid.NewString(), uuid.NewString(), messaging.EventTypeCheckoutPrepare, "prepare", &checkoutv1.PrepareCheckout{
+				MerchantId: uuid.NewString(), TotalCents: 1000,
+				Items: []*checkoutv1.CheckoutLine{{ProductId: id.String(), Name: "item", Quantity: 2, UnitPriceCents: 500}},
+			})
+			if err := svc.HandleCheckoutCommand(t.Context(), prepare); err != nil {
 				t.Fatal(err)
 			}
 		}

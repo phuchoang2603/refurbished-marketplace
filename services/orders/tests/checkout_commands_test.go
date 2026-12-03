@@ -89,9 +89,6 @@ func TestCheckoutFinalizationRequiresCommandAndRejectsTerminalConflict(t *testin
 	if err != nil || order.Status != service.OrderStatusPending {
 		t.Fatalf("created order should remain pending: %v %v", order, err)
 	}
-	if _, err := ordersService.UpdateOrderStatus(t.Context(), uuid.MustParse(orderID), service.OrderStatusPaid); !errors.Is(err, service.ErrOrderNotPayable) {
-		t.Fatalf("legacy status write must not finalize checkout order: %v", err)
-	}
 	paid := checkoutFinalizeRecord(t, checkoutID, orderID, uuid.NewString(), checkoutv1.FinalOrderStatus_FINAL_ORDER_STATUS_PAID)
 	if err := ordersService.HandleCheckoutCommand(t.Context(), paid); err != nil {
 		t.Fatal(err)

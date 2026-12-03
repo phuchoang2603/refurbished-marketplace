@@ -70,10 +70,6 @@ func webBaseURL(cfg HostedPaymentConfig, r *http.Request) string {
 	return strings.TrimRight(RequestBaseURL(r), "/")
 }
 
-func OrderPageURL(r *http.Request, orderID string) string {
-	return OrderPageURLWithConfig(HostedPaymentConfig{}, r, orderID)
-}
-
 func OrderPageURLWithConfig(cfg HostedPaymentConfig, r *http.Request, orderID string) string {
 	base := webBaseURL(cfg, r)
 	if base == "" || strings.TrimSpace(orderID) == "" {

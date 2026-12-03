@@ -27,20 +27,6 @@ message GetStocksByIDsResponse {
   repeated Stock stocks = 1;
 }
 
-message ReserveStockItem {
-  string product_id = 1;
-  int32 quantity = 2;
-}
-
-message ReserveStockRequest {
-  string order_id = 1;
-  string merchant_id = 2;
-  int64 total_cents = 3;
-  repeated ReserveStockItem items = 4;
-}
-
-message ReserveStockResponse {}
-
 message GetStockResponse {
   Stock stock = 1;
 }
