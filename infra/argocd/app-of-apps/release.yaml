@@ -1,0 +1,16 @@
+{
+  "targetRevision": "8f022305c09d02b8b73b9a6e4664d302b31dfbe4",
+  "global": {
+    "imageTags": {
+      "ghcr.io/phuchoang2603/refurbished-marketplace/web": "pr-84-8f022305c09d02b8b73b9a6e4664d302b31dfbe4",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/users": "pr-84-8f022305c09d02b8b73b9a6e4664d302b31dfbe4",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/products": "pr-84-8f022305c09d02b8b73b9a6e4664d302b31dfbe4",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/search": "pr-84-8f022305c09d02b8b73b9a6e4664d302b31dfbe4",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/inventory": "pr-84-8f022305c09d02b8b73b9a6e4664d302b31dfbe4",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/orders": "pr-84-8f022305c09d02b8b73b9a6e4664d302b31dfbe4",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/checkout": "pr-84-8f022305c09d02b8b73b9a6e4664d302b31dfbe4",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/cart": "pr-84-8f022305c09d02b8b73b9a6e4664d302b31dfbe4",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/connect-debezium": "pr-82-93478daccd933cabad2857545b6ce196ced3c8a1"
+    }
+  }
+}
