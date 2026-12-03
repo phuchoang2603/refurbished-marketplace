@@ -12,8 +12,6 @@ import (
 	"github.com/phuchoang2603/refurbished-marketplace/services/web/tests/fakes"
 	cartv1 "github.com/phuchoang2603/refurbished-marketplace/shared/proto/cart/v1"
 	checkoutv1 "github.com/phuchoang2603/refurbished-marketplace/shared/proto/checkout/v1"
-	inventoryv1 "github.com/phuchoang2603/refurbished-marketplace/shared/proto/inventory/v1"
-	ordersv1 "github.com/phuchoang2603/refurbished-marketplace/shared/proto/orders/v1"
 	productsv1 "github.com/phuchoang2603/refurbished-marketplace/shared/proto/products/v1"
 
 	"google.golang.org/grpc/codes"
@@ -76,50 +74,6 @@ func TestCheckoutSubmitsSnapshotAndRedirectsToProgress(t *testing.T) {
 			}}, nil
 		},
 	}
-	ordersSvc := &fakes.OrdersService{
-		CreateFn: func(ctx context.Context, buyerUserID, merchantID string, items []*ordersv1.CreateOrderItem, totalCents int64, idempotencyKey string) (*ordersv1.Order, error) {
-			if idempotencyKey != "intent-1" {
-				t.Fatalf("idempotencyKey = %q, want intent-1", idempotencyKey)
-			}
-			t.Fatal("checkout POST must not call Orders directly")
-			if buyerUserID != "user-1" {
-				t.Fatalf("buyerUserID = %q, want user-1", buyerUserID)
-			}
-			if len(items) != 2 {
-				t.Fatalf("items = %d, want 2", len(items))
-			}
-			if items[0].GetUnitPriceCents() != 1200 || items[1].GetUnitPriceCents() != 250 {
-				t.Fatalf("expected SoR batch prices, got %d and %d", items[0].GetUnitPriceCents(), items[1].GetUnitPriceCents())
-			}
-			if totalCents != 1200+500 {
-				t.Fatalf("totalCents = %d, want 1700", totalCents)
-			}
-			return &ordersv1.Order{
-				Id:          "order-1",
-				BuyerUserId: buyerUserID,
-				MerchantId:  merchantID,
-				Status:      ordersv1.OrderStatus_ORDER_STATUS_PENDING,
-				TotalCents:  totalCents,
-				Items: []*ordersv1.OrderItem{
-					{ProductId: items[0].GetProductId(), Quantity: items[0].GetQuantity()},
-					{ProductId: items[1].GetProductId(), Quantity: items[1].GetQuantity()},
-				},
-			}, nil
-		},
-	}
-	var reservedOrderID string
-	inventorySvc := &fakes.InventoryService{
-		ReserveFn: func(ctx context.Context, orderID, merchantID string, totalCents int64, items []*inventoryv1.ReserveStockItem) error {
-			reservedOrderID = orderID
-			if merchantID != "merchant-1" {
-				t.Fatalf("reserve merchantID = %q, want merchant-1", merchantID)
-			}
-			if len(items) != 2 {
-				t.Fatalf("reserve items = %d, want 2", len(items))
-			}
-			return nil
-		},
-	}
 	rec := httptest.NewRecorder()
 	checkoutSvc := &fakes.CheckoutService{SubmitFn: func(ctx context.Context, request *checkoutv1.SubmitCheckoutRequest) (*checkoutv1.SubmitCheckoutResponse, error) {
 		if request.GetBuyerUserId() != "user-1" || request.GetIntentKey() != "intent-1" || request.GetMerchantId() != "merchant-1" {
@@ -142,7 +96,7 @@ func TestCheckoutSubmitsSnapshotAndRedirectsToProgress(t *testing.T) {
 	req.AddCookie(&http.Cookie{Name: auth.AccessCookieName, Value: signedAccessToken(t, "user-1")})
 	req.AddCookie(&http.Cookie{Name: "cart_id", Value: "cart-1"})
 
-	newTestRouter(t, routerDeps{cart: cartSvc, products: productsSvc, inventory: inventorySvc, orders: ordersSvc, checkout: checkoutSvc}).ServeHTTP(rec, req)
+	newTestRouter(t, routerDeps{cart: cartSvc, products: productsSvc, checkout: checkoutSvc}).ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusSeeOther)
@@ -156,9 +110,6 @@ func TestCheckoutSubmitsSnapshotAndRedirectsToProgress(t *testing.T) {
 	}
 	if len(removed) != 0 {
 		t.Fatalf("removed = %v, want none on checkout", removed)
-	}
-	if reservedOrderID != "" {
-		t.Fatalf("web reserved stock directly for %q", reservedOrderID)
 	}
 }
 
@@ -217,72 +168,7 @@ func checkoutIntentFromHTML(body string) string {
 	return rest[:j]
 }
 
-func TestCartCheckoutDoesNotReserveBeforeAsynchronousResult(t *testing.T) {
-	for _, reason := range []string{"insufficient stock", "stock not initialized"} {
-		t.Run(reason, func(t *testing.T) {
-			cartSvc := &fakes.CartService{
-				GetFn: func(ctx context.Context, cartID string) (*cartv1.Cart, error) {
-					return &cartv1.Cart{
-						CartId: cartID,
-						Items: []*cartv1.CartItem{
-							{ProductId: "prod-1", Quantity: 1, MerchantId: "merchant-1", ProductName: "Phone", UnitPriceCents: 1200},
-						},
-					}, nil
-				},
-			}
-			productsSvc := &fakes.ProductsService{
-				GetByIDsFn: func(ctx context.Context, ids []string) (*productsv1.GetProductsByIDsResponse, error) {
-					return &productsv1.GetProductsByIDsResponse{Products: []*productsv1.Product{
-						{Id: "prod-1", Name: "Phone", PriceCents: 1200, MerchantId: "merchant-1"},
-					}}, nil
-				},
-			}
-			inventorySvc := &fakes.InventoryService{
-				ReserveFn: func(ctx context.Context, orderID, merchantID string, totalCents int64, items []*inventoryv1.ReserveStockItem) error {
-					return status.Error(codes.FailedPrecondition, reason)
-				},
-			}
-			var failedStatus ordersv1.OrderStatus
-			ordersSvc := &fakes.OrdersService{
-				CreateFn: func(ctx context.Context, buyerUserID, merchantID string, items []*ordersv1.CreateOrderItem, totalCents int64, idempotencyKey string) (*ordersv1.Order, error) {
-					return &ordersv1.Order{
-						Id:          "order-fail",
-						BuyerUserId: buyerUserID,
-						MerchantId:  merchantID,
-						Status:      ordersv1.OrderStatus_ORDER_STATUS_PENDING,
-						TotalCents:  totalCents,
-						Items:       []*ordersv1.OrderItem{{ProductId: items[0].GetProductId(), Quantity: items[0].GetQuantity()}},
-					}, nil
-				},
-				UpdateStatusFn: func(ctx context.Context, id string, st ordersv1.OrderStatus) (*ordersv1.Order, error) {
-					failedStatus = st
-					return &ordersv1.Order{Id: id, Status: st}, nil
-				},
-			}
-			checkoutSvc := &fakes.CheckoutService{SubmitFn: func(ctx context.Context, request *checkoutv1.SubmitCheckoutRequest) (*checkoutv1.SubmitCheckoutResponse, error) {
-				return &checkoutv1.SubmitCheckoutResponse{CheckoutId: "checkout-pending"}, nil
-			}}
-			rec := httptest.NewRecorder()
-			req := httptest.NewRequest(http.MethodPost, "/cart/checkout", strings.NewReader(checkoutForm(url.Values{"merchant_id": {"merchant-1"}, "checkout_intent_key": {"intent-fail"}})))
-			req.Host = "localhost:8080"
-			req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-			req.AddCookie(&http.Cookie{Name: auth.AccessCookieName, Value: signedAccessToken(t, "user-1")})
-			req.AddCookie(&http.Cookie{Name: "cart_id", Value: "cart-1"})
-
-			newTestRouter(t, routerDeps{cart: cartSvc, products: productsSvc, inventory: inventorySvc, orders: ordersSvc, checkout: checkoutSvc}).ServeHTTP(rec, req)
-
-			if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/checkouts/checkout-pending" {
-				t.Fatalf("checkout should be pending, got %d %s", rec.Code, rec.Header().Get("Location"))
-			}
-			if failedStatus != ordersv1.OrderStatus_ORDER_STATUS_UNSPECIFIED {
-				t.Fatalf("web finalized an order directly: %v", failedStatus)
-			}
-		})
-	}
-}
-
 func TestCheckoutRejectsMissingShipping(t *testing.T) {
-	created := false
 	cartSvc := &fakes.CartService{
 		GetFn: func(ctx context.Context, cartID string) (*cartv1.Cart, error) {
 			return &cartv1.Cart{
@@ -291,25 +177,16 @@ func TestCheckoutRejectsMissingShipping(t *testing.T) {
 			}, nil
 		},
 	}
-	ordersSvc := &fakes.OrdersService{
-		CreateFn: func(ctx context.Context, buyerUserID, merchantID string, items []*ordersv1.CreateOrderItem, totalCents int64, idempotencyKey string) (*ordersv1.Order, error) {
-			created = true
-			return &ordersv1.Order{Id: "order-1"}, nil
-		},
-	}
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodPost, "/cart/checkout", strings.NewReader(url.Values{"merchant_id": {"merchant-1"}, "checkout_intent_key": {"intent-1"}}.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.AddCookie(&http.Cookie{Name: auth.AccessCookieName, Value: signedAccessToken(t, "user-1")})
 	req.AddCookie(&http.Cookie{Name: "cart_id", Value: "cart-1"})
 
-	newTestRouter(t, routerDeps{cart: cartSvc, orders: ordersSvc}).ServeHTTP(rec, req)
+	newTestRouter(t, routerDeps{cart: cartSvc}).ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusBadRequest)
-	}
-	if created {
-		t.Fatal("order should not be created without shipping")
 	}
 }
 

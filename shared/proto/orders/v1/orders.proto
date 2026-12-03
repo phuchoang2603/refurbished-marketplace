@@ -39,20 +39,6 @@ message Order {
   string merchant_id = 8;
 }
 
-message CreateOrderItem {
-  string product_id = 1;
-  int32 quantity = 3;
-  int64 unit_price_cents = 4;
-}
-
-message CreateOrderRequest {
-  string buyer_user_id = 1;
-  repeated CreateOrderItem items = 2;
-  int64 total_cents = 3;
-  string merchant_id = 4;
-  string idempotency_key = 5;
-}
-
 message GetOrderByIDRequest {
   string id = 1;
 }
@@ -65,11 +51,6 @@ message ListOrdersByBuyerRequest {
 
 message ListOrdersByBuyerResponse {
   repeated Order orders = 1;
-}
-
-message UpdateOrderStatusRequest {
-  string id = 1;
-  OrderStatus status = 2;
 }
 
 message GetOrderByIDResponse {

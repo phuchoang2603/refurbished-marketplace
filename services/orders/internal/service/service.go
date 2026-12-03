@@ -16,17 +16,14 @@ var (
 	ErrInvalidTotalCents     = errors.New("invalid total cents")
 	ErrInvalidUnitPriceCents = errors.New("invalid unit price cents")
 	ErrOrderNotFound         = errors.New("order not found")
-	ErrInvalidStatus         = errors.New("invalid order status")
 	ErrInvalidIdempotencyKey = errors.New("invalid idempotency key")
 	ErrIdempotencyConflict   = errors.New("idempotency key conflict")
-	ErrOrderNotPayable       = errors.New("order cannot be paid")
 )
 
 const (
-	OrderStatusUnspecified = "ORDER_STATUS_UNSPECIFIED"
-	OrderStatusPending     = "ORDER_STATUS_PENDING"
-	OrderStatusPaid        = "ORDER_STATUS_PAID"
-	OrderStatusFailed      = "ORDER_STATUS_FAILED"
+	OrderStatusPending = "ORDER_STATUS_PENDING"
+	OrderStatusPaid    = "ORDER_STATUS_PAID"
+	OrderStatusFailed  = "ORDER_STATUS_FAILED"
 )
 
 type Service struct {

@@ -4,8 +4,6 @@ import (
 	"context"
 	"time"
 
-	sharedlog "github.com/phuchoang2603/refurbished-marketplace/shared/observe/log"
-
 	"github.com/phuchoang2603/refurbished-marketplace/services/orders/internal/database"
 	"github.com/phuchoang2603/refurbished-marketplace/shared/err/dberr"
 
@@ -37,108 +35,6 @@ type OrderItem struct {
 	UnitPriceCents int64
 	LineTotalCents int64
 	CreatedAt      time.Time
-}
-
-func (s *Service) CreateOrder(ctx context.Context, buyerUserID, merchantID uuid.UUID, items []OrderItemInput, totalCents int64, idempotencyKey uuid.UUID) (Order, error) {
-	if err := validateCreateOrderInput(buyerUserID, merchantID, idempotencyKey, items, totalCents); err != nil {
-		return Order{}, err
-	}
-
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return Order{}, err
-	}
-	q := s.queries.WithTx(tx)
-	defer func() {
-		_ = tx.Rollback()
-	}()
-
-	created, err := q.CreateOrder(ctx, database.CreateOrderParams{
-		ID:             uuid.New(),
-		BuyerUserID:    buyerUserID,
-		MerchantID:     merchantID,
-		Status:         OrderStatusPending,
-		TotalCents:     totalCents,
-		IdempotencyKey: idempotencyKey,
-	})
-	if err != nil {
-		_ = tx.Rollback()
-		if dberr.IsUniqueViolation(err) {
-			return s.replayCreateOrder(ctx, buyerUserID, merchantID, items, totalCents, idempotencyKey)
-		}
-		return Order{}, err
-	}
-
-	orderItems, err := createOrderItems(ctx, q, created.ID, items)
-	if err != nil {
-		return Order{}, err
-	}
-
-	createdOrder := mapDBOrder(created)
-	createdOrder.Items = orderItems
-	if err := createOrderOutbox(ctx, q, createdOrder); err != nil {
-		return Order{}, err
-	}
-
-	if err := tx.Commit(); err != nil {
-		return Order{}, err
-	}
-
-	sharedlog.InfoContext(
-		ctx, "order created",
-		sharedlog.KeyOrderID, createdOrder.ID.String(),
-		sharedlog.KeyBuyerUserID, createdOrder.BuyerUserID.String(),
-		sharedlog.KeyMerchantID, createdOrder.MerchantID.String(),
-		"total_cents", createdOrder.TotalCents,
-		"item_count", len(createdOrder.Items),
-	)
-	return createdOrder, nil
-}
-
-func (s *Service) replayCreateOrder(ctx context.Context, buyerUserID, merchantID uuid.UUID, items []OrderItemInput, totalCents int64, idempotencyKey uuid.UUID) (Order, error) {
-	existing, err := s.queries.GetOrderByBuyerIdempotencyKey(ctx, database.GetOrderByBuyerIdempotencyKeyParams{
-		BuyerUserID:    buyerUserID,
-		IdempotencyKey: idempotencyKey,
-	})
-	if err != nil {
-		return Order{}, dberr.MapErrNoRows(err, ErrOrderNotFound)
-	}
-	orders, err := loadOrdersWithItems(ctx, s.queries, []Order{mapDBOrder(existing)})
-	if err != nil {
-		return Order{}, err
-	}
-	if len(orders) == 0 {
-		return Order{}, ErrOrderNotFound
-	}
-	order := orders[0]
-	if order.MerchantID != merchantID || order.TotalCents != totalCents || !orderItemsMatch(order.Items, items) {
-		return Order{}, ErrIdempotencyConflict
-	}
-	if order.Status == OrderStatusFailed {
-		return Order{}, ErrOrderNotPayable
-	}
-	return order, nil
-}
-
-func orderItemsMatch(existing []OrderItem, input []OrderItemInput) bool {
-	if len(existing) != len(input) {
-		return false
-	}
-	type line struct {
-		qty   int32
-		price int64
-	}
-	want := make(map[uuid.UUID]line, len(input))
-	for _, item := range input {
-		want[item.ProductID] = line{qty: item.Quantity, price: item.UnitPriceCents}
-	}
-	for _, item := range existing {
-		got, ok := want[item.ProductID]
-		if !ok || got.qty != item.Quantity || got.price != item.UnitPriceCents {
-			return false
-		}
-	}
-	return true
 }
 
 func (s *Service) GetOrderByID(ctx context.Context, id uuid.UUID) (Order, error) {
@@ -179,52 +75,4 @@ func (s *Service) ListOrdersByBuyer(ctx context.Context, buyerUserID uuid.UUID, 
 		orders = append(orders, mapDBOrder(row))
 	}
 	return loadOrdersWithItems(ctx, s.queries, orders)
-}
-
-func (s *Service) UpdateOrderStatus(ctx context.Context, id uuid.UUID, status string) (Order, error) {
-	if err := s.updateOrderStatusOnly(ctx, id, status); err != nil {
-		return Order{}, err
-	}
-
-	got, err := s.queries.GetOrderByID(ctx, id)
-	if err != nil {
-		return Order{}, dberr.MapErrNoRows(err, ErrOrderNotFound)
-	}
-
-	orders, err := loadOrdersWithItems(ctx, s.queries, []Order{mapDBOrder(got)})
-	if err != nil {
-		return Order{}, err
-	}
-	if len(orders) == 0 {
-		return Order{}, ErrOrderNotFound
-	}
-	return orders[0], nil
-}
-
-func (s *Service) updateOrderStatusOnly(ctx context.Context, id uuid.UUID, status string) error {
-	return s.updateOrderStatusWithQueries(ctx, s.queries, id, status)
-}
-
-func (s *Service) updateOrderStatusWithQueries(ctx context.Context, q *database.Queries, id uuid.UUID, status string) error {
-	if id == uuid.Nil {
-		return ErrOrderNotFound
-	}
-	normalizedStatus, err := validateOrderStatus(status)
-	if err != nil {
-		return ErrInvalidStatus
-	}
-
-	isCheckoutOrder, err := q.IsCheckoutOrder(ctx, id)
-	if err != nil {
-		return err
-	}
-	if isCheckoutOrder {
-		return ErrOrderNotPayable
-	}
-
-	_, err = q.UpdateOrderStatus(ctx, database.UpdateOrderStatusParams{ID: id, Status: normalizedStatus})
-	if err != nil {
-		return dberr.MapErrNoRows(err, ErrOrderNotFound)
-	}
-	return nil
 }
