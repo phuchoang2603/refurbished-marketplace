@@ -48,7 +48,7 @@ spec:
             - name: PG_RUNTIME_ROLE
               value: {{ $svc.db.runtimeRole | quote }}
           resources:
-{{ toYaml ($svc.migrationResources | default $.Values.defaults.migrationResources) | nindent 12 }}
+{{ toYaml $.Values.defaults.migrationResources | nindent 12 }}
 {{- end }}
 {{- if $svc.meili }}
         - name: wait-for-meili
