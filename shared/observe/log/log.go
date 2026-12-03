@@ -10,16 +10,10 @@ import (
 
 // Common attribute keys for cross-service LogSQL filters.
 const (
-	KeyService     = "service"
-	KeyTraceID     = "trace_id"
-	KeySpanID      = "span_id"
-	KeyOrderID     = "order_id"
-	KeyMerchantID  = "merchant_id"
-	KeyBuyerUserID = "buyer_user_id"
-	KeyStatus      = "status"
-	KeyOutcome     = "outcome"
-	KeyEventType   = "event_type"
-	KeyErr         = "err"
+	KeyService = "service"
+	KeyTraceID = "trace_id"
+	KeySpanID  = "span_id"
+	KeyErr     = "err"
 )
 
 // Init configures the process default logger as JSON to stdout with a service
