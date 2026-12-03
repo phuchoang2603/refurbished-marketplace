@@ -29,7 +29,21 @@ func newInventoryDB(t *testing.T) *sql.DB {
 	return db
 }
 
-func TestEnsureAndReserveStock(t *testing.T) {
+func TestValidateConfigDistinctKafkaGroups(t *testing.T) {
+	cfg := service.LoadConfig()
+	if cfg.KafkaGroupID == "" || cfg.ProductCreatedKafkaGroupID == "" || cfg.KafkaGroupID == cfg.ProductCreatedKafkaGroupID {
+		t.Fatalf("groups = %q %q", cfg.KafkaGroupID, cfg.ProductCreatedKafkaGroupID)
+	}
+	if err := service.ValidateConfig(cfg); err != nil {
+		t.Fatal(err)
+	}
+	cfg.ProductCreatedKafkaGroupID = cfg.KafkaGroupID
+	if err := service.ValidateConfig(cfg); err == nil {
+		t.Fatal("expected distinct kafka group error")
+	}
+}
+
+func TestEnsureStockIsIdempotent(t *testing.T) {
 	svc := newInventoryService(t)
 	ctx := t.Context()
 	productID := uuid.New()
@@ -47,41 +61,5 @@ func TestEnsureAndReserveStock(t *testing.T) {
 	}
 	if again.AvailableQty != 5 {
 		t.Fatalf("idempotent available = %d, want 5", again.AvailableQty)
-	}
-
-	orderID := uuid.New()
-	if err := svc.ReserveStock(ctx, orderID, uuid.New(), 1000, []service.ReservationItemInput{{ProductID: productID, Quantity: 2}}); err != nil {
-		t.Fatalf("ReserveStock: %v", err)
-	}
-	got, err := svc.GetInventoryByProductID(ctx, productID)
-	if err != nil {
-		t.Fatalf("GetInventoryByProductID: %v", err)
-	}
-	if got.AvailableQty != 3 || got.ReservedQty != 2 {
-		t.Fatalf("unexpected stock %+v", got)
-	}
-	if err := svc.ReserveStock(ctx, orderID, uuid.New(), 1000, []service.ReservationItemInput{{ProductID: productID, Quantity: 2}}); err != nil {
-		t.Fatalf("ReserveStock idempotent: %v", err)
-	}
-	got, err = svc.GetInventoryByProductID(ctx, productID)
-	if err != nil {
-		t.Fatalf("GetInventoryByProductID after retry: %v", err)
-	}
-	if got.AvailableQty != 3 || got.ReservedQty != 2 {
-		t.Fatalf("idempotent reserve changed stock %+v", got)
-	}
-}
-
-func TestValidateConfigDistinctKafkaGroups(t *testing.T) {
-	cfg := service.LoadConfig()
-	if cfg.KafkaGroupID == "" || cfg.ProductCreatedKafkaGroupID == "" || cfg.KafkaGroupID == cfg.ProductCreatedKafkaGroupID {
-		t.Fatalf("groups = %q %q", cfg.KafkaGroupID, cfg.ProductCreatedKafkaGroupID)
-	}
-	if err := service.ValidateConfig(cfg); err != nil {
-		t.Fatal(err)
-	}
-	cfg.ProductCreatedKafkaGroupID = cfg.KafkaGroupID
-	if err := service.ValidateConfig(cfg); err == nil {
-		t.Fatal("expected distinct kafka group error")
 	}
 }

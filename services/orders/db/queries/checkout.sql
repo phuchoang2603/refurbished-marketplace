@@ -1,9 +1,6 @@
 -- name: GetCheckoutOrderCommand :one
 SELECT * FROM orders_checkout_commands WHERE checkout_id = $1;
 
--- name: IsCheckoutOrder :one
-SELECT EXISTS(SELECT 1 FROM orders_checkout_commands WHERE order_id = $1);
-
 -- name: LockCheckoutIdentity :exec
 SELECT PG_ADVISORY_XACT_LOCK(HASHTEXTEXTENDED($1::text, 0));
 

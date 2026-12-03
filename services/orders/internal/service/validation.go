@@ -1,8 +1,6 @@
 package service
 
 import (
-	"strings"
-
 	"github.com/google/uuid"
 )
 
@@ -34,17 +32,6 @@ func validateCreateOrderInput(buyerUserID, merchantID, idempotencyKey uuid.UUID,
 		}
 	}
 	return nil
-}
-
-func validateOrderStatus(status string) (string, error) {
-	status = strings.TrimSpace(strings.ToUpper(status))
-	if status == "" || status == OrderStatusUnspecified {
-		return "", ErrInvalidStatus
-	}
-	if status != OrderStatusPending && status != OrderStatusPaid && status != OrderStatusFailed {
-		return "", ErrInvalidStatus
-	}
-	return status, nil
 }
 
 func validateListPagination(limit, offset int32) error {

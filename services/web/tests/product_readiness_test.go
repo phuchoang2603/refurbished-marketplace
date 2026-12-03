@@ -32,10 +32,6 @@ func TestCreateProductQuantityAndInventoryIndependence(t *testing.T) {
 					t.Fatal("creation read inventory")
 					return nil, nil
 				},
-				ReserveFn: func(context.Context, string, string, int64, []*inventoryv1.ReserveStockItem) error {
-					t.Fatal("creation reserved inventory")
-					return nil
-				},
 			}
 			form := url.Values{"name": {"Phone"}, "description": {"Refurbished"}, "price": {"10.00"}}
 			if qty != "" {

@@ -83,17 +83,6 @@ func (q *Queries) InsertCheckoutOrderCommand(ctx context.Context, arg InsertChec
 	return err
 }
 
-const isCheckoutOrder = `-- name: IsCheckoutOrder :one
-SELECT EXISTS(SELECT 1 FROM orders_checkout_commands WHERE order_id = $1)
-`
-
-func (q *Queries) IsCheckoutOrder(ctx context.Context, orderID uuid.UUID) (bool, error) {
-	row := q.db.QueryRowContext(ctx, isCheckoutOrder, orderID)
-	var exists bool
-	err := row.Scan(&exists)
-	return exists, err
-}
-
 const lockCheckoutIdentity = `-- name: LockCheckoutIdentity :exec
 SELECT PG_ADVISORY_XACT_LOCK(HASHTEXTEXTENDED($1::text, 0))
 `

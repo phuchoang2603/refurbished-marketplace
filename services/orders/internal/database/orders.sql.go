@@ -57,34 +57,6 @@ func (q *Queries) CreateOrder(ctx context.Context, arg CreateOrderParams) (Order
 	return i, err
 }
 
-const getOrderByBuyerIdempotencyKey = `-- name: GetOrderByBuyerIdempotencyKey :one
-SELECT id, buyer_user_id, status, total_cents, created_at, updated_at, merchant_id, idempotency_key
-FROM orders
-WHERE buyer_user_id = $1 AND idempotency_key = $2
-LIMIT 1
-`
-
-type GetOrderByBuyerIdempotencyKeyParams struct {
-	BuyerUserID    uuid.UUID
-	IdempotencyKey uuid.UUID
-}
-
-func (q *Queries) GetOrderByBuyerIdempotencyKey(ctx context.Context, arg GetOrderByBuyerIdempotencyKeyParams) (Order, error) {
-	row := q.db.QueryRowContext(ctx, getOrderByBuyerIdempotencyKey, arg.BuyerUserID, arg.IdempotencyKey)
-	var i Order
-	err := row.Scan(
-		&i.ID,
-		&i.BuyerUserID,
-		&i.Status,
-		&i.TotalCents,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.MerchantID,
-		&i.IdempotencyKey,
-	)
-	return i, err
-}
-
 const getOrderByID = `-- name: GetOrderByID :one
 SELECT id, buyer_user_id, status, total_cents, created_at, updated_at, merchant_id, idempotency_key
 FROM orders
@@ -152,35 +124,4 @@ func (q *Queries) ListOrdersByBuyer(ctx context.Context, arg ListOrdersByBuyerPa
 		return nil, err
 	}
 	return items, nil
-}
-
-const updateOrderStatus = `-- name: UpdateOrderStatus :one
-UPDATE orders
-SET
-    status = $2,
-    updated_at = NOW()
-WHERE id = $1
-RETURNING
-    orders.id, orders.buyer_user_id, orders.status, orders.total_cents, orders.created_at, orders.updated_at, orders.merchant_id, orders.idempotency_key
-`
-
-type UpdateOrderStatusParams struct {
-	ID     uuid.UUID
-	Status string
-}
-
-func (q *Queries) UpdateOrderStatus(ctx context.Context, arg UpdateOrderStatusParams) (Order, error) {
-	row := q.db.QueryRowContext(ctx, updateOrderStatus, arg.ID, arg.Status)
-	var i Order
-	err := row.Scan(
-		&i.ID,
-		&i.BuyerUserID,
-		&i.Status,
-		&i.TotalCents,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.MerchantID,
-		&i.IdempotencyKey,
-	)
-	return i, err
 }
