@@ -15,11 +15,6 @@ func UserIDFromContext(ctx context.Context) (string, bool) {
 	return v, ok
 }
 
-func EmailFromContext(ctx context.Context) string {
-	v, _ := ctx.Value(userEmailKey).(string)
-	return v
-}
-
 func ContextWithUserID(ctx context.Context, userID string) context.Context {
 	return context.WithValue(ctx, userIDKey, userID)
 }
