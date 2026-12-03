@@ -24,11 +24,3 @@ func AccessClaimsFromRequest(cfg authconfig.Config, r *http.Request) (sharedjwt.
 	}
 	return claims, claims.Subject != ""
 }
-
-func AccessUserIDFromRequest(cfg authconfig.Config, r *http.Request) (string, bool) {
-	claims, ok := AccessClaimsFromRequest(cfg, r)
-	if !ok {
-		return "", false
-	}
-	return claims.Subject, true
-}

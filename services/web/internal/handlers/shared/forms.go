@@ -23,17 +23,6 @@ func EmailPasswordFromForm(r *http.Request) (string, string, error) {
 	return r.FormValue("email"), r.FormValue("password"), nil
 }
 
-func ProductQuantityFromForm(r *http.Request) (string, int32, error) {
-	if !parseForm(r) {
-		return "", 0, ErrInvalidRequestBody
-	}
-	quantity, err := parseInt32FormValue(r, "quantity")
-	if err != nil {
-		return "", 0, err
-	}
-	return r.FormValue("product_id"), quantity, nil
-}
-
 func ProductQuantityMerchantFromForm(r *http.Request) (string, string, int32, error) {
 	if !parseForm(r) {
 		return "", "", 0, ErrInvalidRequestBody
