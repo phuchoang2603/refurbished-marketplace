@@ -32,6 +32,7 @@ func main() {
 	if err := service.ValidateConfig(config); err != nil {
 		sharedlog.Fatal("config", "err", err)
 	}
+	authConfig := authconfig.DefaultConfig(runtime.MustEnv("JWT_SECRET"))
 
 	db, err := runtime.OpenPostgres()
 	if err != nil {
@@ -95,7 +96,7 @@ func main() {
 		Addr:        config.GRPCAddr,
 		ServiceName: "checkout",
 		Register: func(server *grpc.Server) {
-			checkoutv1.RegisterCheckoutServiceServer(server, grpcserver.New(checkoutService, authconfig.DefaultConfig(runtime.MustEnv("JWT_SECRET"))))
+			checkoutv1.RegisterCheckoutServiceServer(server, grpcserver.New(checkoutService, authConfig))
 		},
 	}); err != nil {
 		sharedlog.Fatal("grpc serve", "err", err)

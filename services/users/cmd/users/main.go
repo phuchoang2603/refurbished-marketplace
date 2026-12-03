@@ -28,6 +28,11 @@ func main() {
 	}
 	addr := runtime.EnvOr("GRPC_ADDR", ":9091")
 
+	cfg := service.DefaultConfig(os.Getenv("JWT_SECRET"))
+	if err := service.ValidateConfig(cfg); err != nil {
+		sharedlog.Fatal("auth config", "err", err)
+	}
+
 	db, err := runtime.OpenPostgres()
 	if err != nil {
 		sharedlog.Fatal("open postgres", "err", err)
@@ -37,11 +42,6 @@ func main() {
 			sharedlog.Error("close db", "err", err)
 		}
 	}()
-
-	cfg := service.DefaultConfig(os.Getenv("JWT_SECRET"))
-	if err := service.ValidateConfig(cfg); err != nil {
-		sharedlog.Fatal("auth config", "err", err)
-	}
 
 	svc := service.New(db, cfg)
 	grpcSvc := grpcserver.New(svc)
