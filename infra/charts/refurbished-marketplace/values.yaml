@@ -165,7 +165,6 @@ services:
       runtimeSecretName: users-runtime
       cdcRole: users_cdc
       cdcSecretName: users-cdc
-      passwordKey: password
 
   products:
     enabled: true
@@ -180,7 +179,6 @@ services:
       runtimeSecretName: products-runtime
       cdcRole: products_cdc
       cdcSecretName: products-cdc
-      passwordKey: password
 
   search:
     enabled: true
@@ -212,7 +210,6 @@ services:
       runtimeSecretName: inventory-runtime
       cdcRole: inventory_cdc
       cdcSecretName: inventory-cdc
-      passwordKey: password
 
   orders:
     enabled: true
@@ -230,7 +227,6 @@ services:
       runtimeSecretName: orders-runtime
       cdcRole: orders_cdc
       cdcSecretName: orders-cdc
-      passwordKey: password
 
   checkout:
     enabled: true
@@ -251,7 +247,6 @@ services:
       runtimeSecretName: checkout-runtime
       cdcRole: checkout_cdc
       cdcSecretName: checkout-cdc
-      passwordKey: password
 
   cart:
     enabled: true

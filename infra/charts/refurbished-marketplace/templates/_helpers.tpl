@@ -33,7 +33,7 @@ securityContext:
   valueFrom:
     secretKeyRef:
       name: {{ .secret }}
-      key: {{ .service.db.passwordKey }}
+      key: password
 - name: PGHOST
   value: {{ .database.host | quote }}
 - name: PGPORT
