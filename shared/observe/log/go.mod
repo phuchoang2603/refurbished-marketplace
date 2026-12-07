@@ -1,6 +1,6 @@
 module github.com/phuchoang2603/refurbished-marketplace/shared/observe/log
 
-go 1.27.3
+go 1.27.4
 
 require go.opentelemetry.io/otel/trace v1.47.0
 

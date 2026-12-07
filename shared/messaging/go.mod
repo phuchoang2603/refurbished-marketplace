@@ -1,6 +1,6 @@
 module github.com/phuchoang2603/refurbished-marketplace/shared/messaging
 
-go 1.27.3
+go 1.27.4
 
 require (
 	github.com/phuchoang2603/refurbished-marketplace/shared/observe/log v0.0.0
