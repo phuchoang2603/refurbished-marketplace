@@ -1,0 +1,16 @@
+{
+  "targetRevision": "a34480b0979f830457c490aaa105875469986814",
+  "global": {
+    "imageTags": {
+      "ghcr.io/phuchoang2603/refurbished-marketplace/web": "pr-85-a34480b0979f830457c490aaa105875469986814",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/users": "pr-85-a34480b0979f830457c490aaa105875469986814",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/products": "pr-85-a34480b0979f830457c490aaa105875469986814",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/search": "pr-85-a34480b0979f830457c490aaa105875469986814",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/inventory": "pr-85-a34480b0979f830457c490aaa105875469986814",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/orders": "pr-85-a34480b0979f830457c490aaa105875469986814",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/checkout": "pr-85-a34480b0979f830457c490aaa105875469986814",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/cart": "pr-85-a34480b0979f830457c490aaa105875469986814",
+      "ghcr.io/phuchoang2603/refurbished-marketplace/connect-debezium": "pr-82-93478daccd933cabad2857545b6ce196ced3c8a1"
+    }
+  }
+}
