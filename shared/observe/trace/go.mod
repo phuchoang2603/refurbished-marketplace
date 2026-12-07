@@ -1,6 +1,6 @@
 module github.com/phuchoang2603/refurbished-marketplace/shared/observe/trace
 
-go 1.27.3
+go 1.27.4
 
 require (
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.72.0

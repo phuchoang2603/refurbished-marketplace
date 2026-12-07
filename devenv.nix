@@ -46,6 +46,9 @@ in
     "kubernetes"
   ];
 
+  # NOTE: devenv-nixpkgs/rolling still ships Go 1.27.3, which govulncheck flags for GO-2026-6859; take Go from nixpkgs-unstable until rolling catches up.
+  languages.go.package = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.system}.go;
+
   packages = with pkgs; [
 
     templ
